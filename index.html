@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>中国語学習ポータル</title>
+<meta name="description" content="授業の宿題、ドラマで学ぶ入門会話、HSKの準備。中国語の学習サイトを、目的から選んで開けます。">
+<meta property="og:title" content="中国語学習ポータル">
+<meta property="og:description" content="授業の宿題、ドラマで学ぶ入門会話、HSKの準備を、目的から選んで開けます。">
+<meta name="robots" content="noindex"><!-- 試作版のあいだだけ。正式に公開するときはこの1行を消す -->
+<meta name="theme-color" content="#f1f3fa">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<script>/* 夜間モード：宿題サイトと同じ記録（theme）を使うので、どちらで変えても両方に効く */
+try{var t=localStorage.getItem('theme');if(t!=='dark'&&t!=='light')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
+<style>
+/* 声調つき母音だけの小さなフォント（宿題サイト・HSK と同じもの。SIL Open Font License 1.1） */
+@font-face{font-family:"KD Pinyin";font-weight:500;font-display:swap;src:url("fonts/pinyin-rounded-500.woff2") format("woff2")}
+@font-face{font-family:"KD Pinyin";font-weight:700 800;font-display:swap;src:url("fonts/pinyin-rounded-700.woff2") format("woff2")}
+
+/* ---------- 色：各カードの色は、開いた先のサイトの色に合わせてある ---------- */
+:root{
+  color-scheme:light;
+  --bg:#f1f3fa; --card:#fff; --ink:#1e2245; --muted:#5a6085; --line:#dfe3f1;
+  --banner:#1e2245; --banner-on:#fff; --banner-sub:#c9cee9; --go:#ffc42e; --go-on:#352300;
+  --talk:#ff7a4d; --talk-on:#2a1000; --talk-deep:#d9531f;
+  --read:#37b6f1; --read-on:#04243a; --read-deep:#0f8cc6;
+  --drama:#16253b; --drama-deep:#0a1424;
+  --hsk3:#7747ee; --hsk3-deep:#5628c4; --hsk3-ink:#5b2cc9;
+  --hsk:#2b62f0; --hsk-ink:#1f4fd0;
+  --l3:#183c86; --l4:#1b5a63;
+  --note:#fff0c4; --note-ink:#6b4500;
+  --ja:"KD Pinyin","M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
+  --zh:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#15182e; --card:#22274a; --ink:#f4f5ff; --muted:#b0b6dc; --line:#3a4070;
+  --banner:#fff; --banner-on:#1e2245; --banner-sub:#4d5378;
+  --drama:#2b4061; --drama-deep:#1a2a44;
+  --hsk3:#8155f2; --hsk3-deep:#5e33cc; --hsk3-ink:#d3c2ff;
+  --hsk:#3a68ea; --hsk-ink:#b9cbff; --l3:#3f66b8; --l4:#2b7f8b;
+  --note:#4b3a10; --note-ink:#ffd970;
+}
+
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.6 var(--ja);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0;word-break:auto-phrase;text-wrap:pretty}
+.nb{display:inline-block}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+[lang="zh-CN"]{font-family:var(--zh);font-weight:700}
+:root[lang="zh-CN"] body{font-family:"KD Pinyin",var(--zh)}
+svg{display:block;flex:none}
+
+.wrap{max-width:1120px;margin:0 auto;padding-left:16px;padding-right:16px}
+@supports (padding:max(0px)){.wrap{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}}
+
+/* ---------- 上の帯・あいさつ ---------- */
+header{padding-top:env(safe-area-inset-top,0)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:10px;padding-bottom:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;line-height:1.3;white-space:nowrap}
+.tools{display:flex;gap:8px;flex:none}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 14px;border-radius:999px;background:var(--card);font-weight:700;font-size:14px;white-space:nowrap}
+.hello{padding:14px 0 4px}
+.hello p{color:var(--muted);font-size:14px}
+.hello h1{font-size:28px;font-weight:800;line-height:1.35}
+.hello h1 [lang]{font-weight:700}
+
+/* ---------- まとまり ---------- */
+section{margin-top:22px}
+h2{font-size:18px;font-weight:800;line-height:1.4;margin-bottom:10px}
+h2 small{font-size:14px;font-weight:700;color:var(--muted);margin-left:8px;white-space:nowrap}
+
+/* 前回の続き：いちばん上の1件だけ濃い色にして、ひと目で押せるようにする */
+.resume{display:grid;gap:8px}
+.resume a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:var(--card)}
+.resume .t{flex:1}
+.resume b{display:block;font-weight:800;line-height:1.4}
+.resume small{display:block;font-size:14px;color:var(--muted);line-height:1.5}
+.resume .due{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:var(--note);color:var(--note-ink);font-size:13px;font-weight:700;line-height:1.5}
+.resume .go{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;background:var(--bg);flex:none}
+.resume a:first-child{background:var(--banner);color:var(--banner-on);padding:14px 14px 14px 18px}
+.resume a:first-child b{font-size:17px}
+.resume a:first-child small{color:var(--banner-sub)}
+.resume a:first-child .go{background:var(--go);color:var(--go-on)}
+
+/* 大きいカード */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.big{display:flex;flex-direction:column;border-radius:24px;padding:16px 16px 14px;color:#fff;border-bottom:6px solid transparent}
+.big h3{font-size:28px;font-weight:800;line-height:1.25;margin-bottom:3px}
+.big p{font-size:14px;line-height:1.55}
+.big .foot{margin-top:auto;padding-top:12px;font-size:14px;font-weight:700;line-height:1.4}
+.talk{background:var(--talk);color:var(--talk-on);border-color:var(--talk-deep)}
+.read{background:var(--read);color:var(--read-on);border-color:var(--read-deep)}
+.drama{background:var(--drama);border-color:var(--drama-deep);flex-direction:row;align-items:center;gap:14px}
+.drama img{width:106px;height:92px;object-fit:cover;border-radius:16px;flex:none;display:block}
+.drama h3{font-size:17px;line-height:1.4}
+.hsk3{background:var(--hsk3);border-color:var(--hsk3-deep)}
+.meter{display:block;height:8px;border-radius:99px;background:rgba(255,255,255,.55);overflow:hidden;margin-bottom:6px}
+.meter i{display:block;height:100%;background:currentColor;border-radius:99px}
+.chip{display:inline-block;align-self:flex-start;border-radius:999px;padding:2px 11px;font-size:13px;font-weight:700;line-height:1.6;background:rgba(255,255,255,.92);color:var(--ink)}
+.hsk3 .chip{color:#5b2cc9;margin-bottom:6px}
+.note{font-size:14px;line-height:1.6;background:var(--note);color:var(--note-ink);border-radius:16px;padding:9px 14px;margin-bottom:12px}
+.note a{text-decoration:underline;text-underline-offset:3px;font-weight:700;white-space:nowrap}
+
+/* 小さいカード */
+.sub{font-size:15px;font-weight:700;color:var(--muted);margin:16px 0 8px}
+.rows{display:grid;gap:10px}
+.row{display:flex;align-items:center;gap:13px;background:var(--card);border-radius:20px;padding:12px 14px;min-height:72px}
+.row .t{flex:1}
+.row h3{font-size:16px;font-weight:800;line-height:1.4}
+.row p{font-size:14px;color:var(--muted);line-height:1.5}
+.sw{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:14px;color:#fff;flex:none}
+.sw.hsk{background:var(--hsk)}.sw.l3{background:var(--l3)}.sw.l4{background:var(--l4)}
+.sw.g1{background:var(--go);color:var(--go-on)}.sw.g2{background:var(--talk);color:var(--talk-on)}.sw.g3{background:#cf1f86}
+
+/* 今日の一言 */
+.phrase{background:var(--card);border-radius:24px;padding:18px}
+.phrase .say{display:flex;align-items:center;gap:14px}
+.phrase .play{width:56px;height:56px;border-radius:50%;background:var(--go);color:var(--go-on);display:flex;align-items:center;justify-content:center;flex:none}
+.phrase .cn{font-size:22px;line-height:1.45}
+.phrase .py{font-size:15px;color:var(--hsk3-ink);line-height:1.5}
+.phrase .jp{font-size:15px;color:var(--muted);line-height:1.6;margin-top:8px}
+.phrase .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.phrase .acts>*{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--bg);font-weight:700;font-size:14px}
+.phrase .err{color:var(--muted);font-size:14px;margin-top:8px}
+
+footer{margin-top:28px;padding-bottom:calc(36px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px;line-height:1.7}
+.key{display:none}
+
+@media (hover:hover){
+  .big,.row,.resume a,.pill,.phrase .acts>*{transition:transform .15s}
+  .big:hover,.row:hover,.resume a:hover{transform:translateY(-2px)}
+}
+.big:active,.row:active,.resume a:active{transform:translateY(1px)}
+
+/* ---------- 横に広い画面 ---------- */
+@media (max-width:349px){.brand{font-size:13px;gap:6px}.pill{padding:0 10px}.big h3{font-size:24px}}
+@media (min-width:640px){
+  .rows{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rows .row{flex-direction:column;align-items:flex-start;padding:16px}
+  .rows .row .t{flex:none;width:100%}
+  .hello h1{font-size:34px}
+}
+@media (min-width:900px){
+  .wrap{padding-left:28px;padding-right:28px}
+  .two{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}
+  .two>section,.hskgrid>div{display:grid;grid-template-rows:auto 1fr}
+  .two .rows{grid-template-columns:minmax(0,1fr)}
+  .two .rows .row{flex-direction:row;align-items:center;padding:12px 18px}
+  .two .rows .row .t{flex:1;width:auto}
+  .resume{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .resume a:first-child:last-child{grid-column:1/-1}
+  .resume a:first-child:nth-last-child(2){grid-column:span 2}
+  section{margin-top:30px}
+  h2{font-size:20px}
+  .big{padding:22px 22px 18px}
+  .big h3{font-size:36px}
+  .pair .big{min-height:190px}
+  .drama{flex-direction:column;align-items:flex-start;gap:12px}
+  .drama img{width:100%;height:112px;object-position:50% 40%}
+  .drama h3{font-size:21px}
+  .hskgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,2fr);gap:16px}
+  .hskgrid .rows{gap:16px}
+  .sub{margin-top:0}
+  .key{display:inline}
+  kbd{border:1px solid var(--line);border-radius:6px;padding:1px 7px;font:inherit;background:var(--card)}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.big:hover,.row:hover,.resume a:hover{transform:none}}
+@media print{.tools,.play,.acts{display:none!important}}
+</style>
+</head>
+<body>
+
+<header class="wrap bar">
+  <a class="brand" href="./">
+    <svg width="40" height="40" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#2b62f0"/><path d="M15 22h34v19H15zM32 12v41" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span data-t="brand">中国語学習ポータル</span>
+  </a>
+  <div class="tools">
+    <button class="pill" id="langBtn" type="button" lang="zh-CN">中文</button>
+    <button class="pill" id="themeBtn" type="button" aria-label="夜間モードにする">夜</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hello">
+    <p id="greet"><span lang="zh-CN">你好</span>　こんにちは</p>
+    <h1 data-t="h1">今日も<span lang="zh-CN">一步</span>ずつ。</h1>
+  </div>
+
+  <!-- この端末に学習の記録があるときだけ、下の script が中身を入れて表示する -->
+  <section id="resume" hidden>
+    <h2 data-t="resume">前回の続き</h2>
+    <div class="resume" id="resumeList"></div>
+  </section>
+
+  <div class="two">
+    <section>
+      <h2 data-t="gHome">授業の宿題をする<small>初級中国語</small></h2>
+      <div class="pair">
+        <a class="big talk" data-id="kaiwa" data-key="1" href="https://tcll1988.github.io/kaiwa-dokai/kaiwa/k1.html">
+          <h3 data-t="talk">会話</h3>
+          <p data-t="talkD">聞いて、話して、答え合わせ。</p>
+          <div class="foot" id="kaiwaFoot" data-t="all14">全14課</div>
+        </a>
+        <a class="big read" data-id="dokai" data-key="2" href="https://tcll1988.github.io/kaiwa-dokai/dokai/d1.html">
+          <h3 data-t="read">読解</h3>
+          <p data-t="readD">文章を読んで、答え合わせ。</p>
+          <div class="foot" id="dokaiFoot" data-t="all14">全14課</div>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-t="gStart">はじめから学ぶ</h2>
+      <a class="big drama" data-id="dorama" data-key="3" href="https://tcll1988.github.io/dorama/">
+        <img src="img/dorama.webp" alt="" width="320" height="180">
+        <div>
+          <h3 data-t="drama"><span class="nb">ドラマで</span><span class="nb">中国語を学ぼう</span></h3>
+          <p data-t="dramaD">「<span lang="zh-CN">你好！</span>」から始める全14課。見て、まねして話せます。</p>
+        </div>
+      </a>
+    </section>
+  </div>
+
+  <section>
+    <h2 data-t="gHsk">HSKの準備をする</h2>
+    <p class="note"><span data-t="hskNote">日本の試験は2027年1月からHSK 3.0です。</span> <a href="https://www.hskj.jp/hsk3_info02/" target="_blank" rel="noopener" data-t="hskLink">公式の案内</a></p>
+    <div class="hskgrid">
+      <a class="big hsk3" data-id="hsk3" data-key="4" href="https://tcll1988.github.io/HSK3.0/">
+        <span class="chip" data-t="from27">2027年1月からの試験</span>
+        <h3>HSK 3.0</h3>
+        <p data-t="hsk3D">1〜9級の単語・漢字・文法と、サンプル問題。</p>
+      </a>
+      <div>
+      <h3 class="sub" data-t="oldForm">2026年までの形式で練習する</h3>
+      <div class="rows">
+        <a class="row" data-id="hsk" data-key="5" href="https://tcll1988.github.io/HSK/">
+          <span class="sw hsk"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg></span>
+          <div class="t"><h3 data-t="hsk">HSK単語 1〜6級</h3><p data-t="hskD">意味・漢字・ピンイン</p></div>
+        </a>
+        <a class="row" data-id="doga1" data-key="6" href="https://tcll1988.github.io/doga1/">
+          <span class="sw l3"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg></span>
+          <div class="t"><h3 data-t="l3">3級の聞き取り</h3><p><span data-t="l3D">動画中国語①・7課</span><span id="doga1Foot"></span></p></div>
+        </a>
+        <a class="row" data-id="doga2" data-key="7" href="https://tcll1988.github.io/doga2/">
+          <span class="sw l4"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3M4 14h3v6H5a1 1 0 0 1-1-1zM20 14h-3v6h2a1 1 0 0 0 1-1z"/></svg></span>
+          <div class="t"><h3 data-t="l4">4級の聞き取り</h3><p><span data-t="l4D">動画中国語②・5課</span><span id="doga2Foot"></span></p></div>
+        </a>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="two">
+    <section>
+      <h2 data-t="gGame">すきま時間に遊ぶ</h2>
+      <div class="rows">
+        <a class="row" href="https://tcll1988.github.io/kaiwa-dokai/hanzi-gacha/">
+          <span class="sw g1"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h5M15.5 12h5"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <div class="t"><h3 data-t="gacha">単語ガチャ</h3><p data-t="gachaD">宿題の832語</p></div>
+        </a>
+        <a class="row" href="https://tcll1988.github.io/HSK/game/">
+          <span class="sw g2"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg></span>
+          <div class="t"><h3 data-t="battle">HSKもじバトル</h3><p data-t="battleD">正解すると攻撃</p></div>
+        </a>
+        <a class="row" href="https://tcll1988.github.io/HSK/rpg/">
+          <span class="sw g3"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6zM9 11.5l2.2 2.2L15 10"/></svg></span>
+          <div class="t"><h3><span lang="zh-CN">汉字勇者</span> RPG</h3><p data-t="rpgD">ことばで進む冒険</p></div>
+        </a>
+      </div>
+    </section>
+
+    <section>
+      <h2 data-t="gPhrase">今日の一言</h2>
+      <div class="phrase">
+        <div class="say">
+          <button class="play" id="play" type="button" aria-label="中国語を聞く"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/></svg></button>
+          <div><p class="cn" id="pCn" lang="zh-CN">你好！</p><p class="py" id="pPy">Nǐ hǎo!</p></div>
+        </div>
+        <p class="jp" id="pJa">こんにちは。</p>
+        <p class="err" id="pErr" role="status" hidden></p>
+        <div class="acts">
+          <a id="pLink" href="https://tcll1988.github.io/dorama/#lesson/1/reading">第1課を見る</a>
+          <button id="pNext" type="button" data-t="next">別の一言</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    <p data-t="foot">学習の記録は、この端末のブラウザーの中だけに残ります。先生やほかの人には送られません。</p>
+    <p class="key" data-t="keys">キーボードの <kbd>1</kbd>〜<kbd>7</kbd> でも教材を開けます。</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+'use strict';
+var BASE='https://tcll1988.github.io/';
+var $=function(id){return document.getElementById(id)};
+var root=document.documentElement;
+
+/* ==================== 文字（日本語／中文） ==================== */
+var T={
+  brand:['中国語学習ポータル','中文学习导航'],
+  h1:['今日も<span lang="zh-CN">一步</span>ずつ。','今天也要一步一步来。'],
+  resume:['前回の続き','接着上次学'],
+  gHome:['授業の宿題をする<small>初級中国語</small>','做课堂作业<small>初级汉语</small>'], gStart:['はじめから学ぶ','从零开始学'],
+  gHsk:['HSKの準備をする','准备HSK'], gGame:['すきま時間に遊ぶ','有空玩一下'], gPhrase:['今日の一言','今日一句'],
+  talk:['会話','会话'], talkD:['聞いて、話して、答え合わせ。','听、说、对答案。'],
+  read:['読解','阅读'], readD:['文章を読んで、答え合わせ。','读文章、对答案。'],
+  all14:['全14課','共14课'],
+  drama:['<span class="nb">ドラマで</span><span class="nb">中国語を学ぼう</span>','看电视剧学中文'],
+  dramaD:['「<span lang="zh-CN">你好！</span>」から始める全14課。見て、まねして話せます。','从“你好！”开始，共14课。看视频，跟着说。'],
+  hskNote:['日本の試験は2027年1月からHSK 3.0です。','日本的考试从2027年1月起是HSK 3.0。'], hskLink:['公式の案内','官方说明'],
+  from27:['2027年1月からの試験','2027年1月起的考试'],
+  hsk3D:['1〜9級の単語・漢字・文法と、サンプル問題。','1–9级词汇、汉字、语法和样卷。'],
+  hsk:['HSK単語 1〜6級','HSK词汇 1–6级'], hskD:['意味・漢字・ピンイン','词义、汉字、拼音'], oldForm:['2026年までの形式で練習する','用2026年以前的形式练习'],
+  l3:['3級の聞き取り','3级听力'], l3D:['動画中国語①・7課','视频教材①·7课'],
+  l4:['4級の聞き取り','4级听力'], l4D:['動画中国語②・5課','视频教材②·5课'],
+  gacha:['単語ガチャ','单词扭蛋'], gachaD:['宿題の832語','作业里的832个词'],
+  battle:['HSKもじバトル','HSK文字对战'], battleD:['正解すると攻撃','答对就能进攻'], rpgD:['ことばで進む冒険','用词语闯关'],
+  next:['別の一言','换一句'],
+  foot:['学習の記録は、この端末のブラウザーの中だけに残ります。先生やほかの人には送られません。','学习记录只留在这台设备的浏览器里，不会发给老师或其他人。'],
+  keys:['キーボードの <kbd>1</kbd>〜<kbd>7</kbd> でも教材を開けます。','也可以按键盘 <kbd>1</kbd>–<kbd>7</kbd> 打开教材。']
+};
+var L=0; /* 0=日本語 1=中文 */
+function tx(ja,zh){return L?zh:ja}
+
+/* ==================== この端末にある学習の記録を読む（読むだけ。書きかえない） ====================
+   6つのサイトは同じ住所（tcll1988.github.io）にあるので、ここから記録が読める。
+   サイト側で記録の名前を変えたら、ここも直す。読めないときは何も表示しない。 */
+function read(key){try{return JSON.parse(localStorage.getItem(key))}catch(e){return null}}
+function obj(v){return v&&typeof v==='object'&&!Array.isArray(v)?v:{}}
+function two(n){return (n<10?'0':'')+n}
+function today(){var d=new Date();return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())}
+
+var KD_TOTAL={kaiwa:462,dokai:392}, DOGA_TOTAL={doga1:280,doga2:225};
+var DRAMA=['你好！','我是山本优子。','今天星期天。','现在9点20分','爸爸和妈妈','我的一天','你喜欢干什么？','你想喝什么？','你好！要一个油焖茄子。','请问，这个多少钱？','到北京机场。','洗手间在哪儿？','你去过上海迪士尼乐园吗？','过年好！'];
+
+function homework(){ /* 宿題：正解した問題の数 */
+  var all=obj(read('kd-progress')),n={kaiwa:0,dokai:0};
+  Object.keys(all).forEach(function(k){
+    var m=k.match(/\/(kaiwa|dokai)\/\d+k\/homework\/(?:kaiwa|dokai)\/\d+k-l\d*-\d+\.html$/);
+    if(m&&Array.isArray(all[k]))n[m[1]]+=all[k].length;
+  });
+  n.kaiwa=Math.min(n.kaiwa,KD_TOTAL.kaiwa);n.dokai=Math.min(n.dokai,KD_TOTAL.dokai);
+  return n;
+}
+function mistakes(){ /* 宿題の復習ノート：間違えた問題の数 */
+  var all=obj(read('kd-mistakes')),n=0;
+  Object.keys(all).forEach(function(k){n+=Object.keys(obj(all[k])).length});
+  return n;
+}
+function answered(){ /* 聞き取り：答えた問題の数 */
+  var a=Object.keys(obj(obj(read('tingjian-zhongwen-v1')).answers)).length,b=0;
+  try{for(var i=0;i<localStorage.length;i++)if(/^donghua2-v2-\d+-\d+$/.test(localStorage.key(i)))b++}catch(e){}
+  return {doga1:Math.min(a,DOGA_TOTAL.doga1),doga2:Math.min(b,DOGA_TOTAL.doga2)};
+}
+function due(saved){ /* HSK：今日が復習日の単語の数（サイトの isDue と同じ数え方） */
+  var r=obj(saved.reviews),d=today(),n=0;
+  Object.keys(r).forEach(function(id){var x=obj(r[id]);if(x.stage>=0&&x.stage<4&&typeof x.due==='string'&&x.due<=d)n++});
+  return n;
+}
+var VIEW={list:['単語','词汇'],gloss:['意味の練習','词义练习'],hanzi:['中国語の練習','中文练习'],pinyin:['ピンインの練習','拼音练习'],listen:['聞き取りの練習','听力练习'],kanji:['漢字','汉字'],grammar:['文法','语法'],gacha:['単語ガチャ','单词扭蛋']};
+
+function records(){
+  var out=[],opened=obj(read('portal-opened-v1'));
+  function add(o){o.at=Math.max(opened[o.id]||0,o.at||0);out.push(o)}
+
+  var kd=read('kd-last');
+  if(kd&&(kd.site==='kaiwa'||kd.site==='dokai')&&kd.lesson>=1&&kd.lesson<=14){
+    var ok=typeof kd.href==='string'&&/^(kaiwa|dokai)\/\d+k\/(\d+k\.html|homework\/(kaiwa|dokai)\/[\w\-]+\.html)$/.test(kd.href)&&kd.href.indexOf(kd.site+'/')===0;
+    var miss=mistakes();
+    add({id:kd.site,href:BASE+'kaiwa-dokai/'+(ok?kd.href:kd.site+'/'+kd.lesson+'k/'+kd.lesson+'k.html'),
+      title:tx('宿題 ','作业 ')+(kd.site==='kaiwa'?tx('会話','会话'):tx('読解','阅读'))+tx(' 第'+kd.lesson+'課',' 第'+kd.lesson+'课'),
+      zh:typeof kd.zh==='string'?kd.zh:'',sub:ok&&typeof kd.label==='string'?kd.label:'',
+      due:miss?tx('復習ノート '+miss+'問','错题本 '+miss+'题'):''});
+  }
+  var dr=obj(read('drama-progress-v1')),n=dr.lastLesson;
+  if(n>=1&&n<=14&&DRAMA[n-1]){
+    var v=/^(reading|words|grammar)$/.test(dr.lastView)?dr.lastView:'reading';
+    add({id:'dorama',href:BASE+'dorama/#lesson/'+n+'/'+v,title:tx('ドラマ 第'+n+'課','电视剧 第'+n+'课'),zh:DRAMA[n-1],
+      sub:{reading:tx('本文','课文'),words:tx('単語','生词'),grammar:tx('文法','语法')}[v]});
+  }
+  [['hsk3','hsk3-study-progress-v1','HSK3.0/','HSK 3.0 ',7],['hsk','hsk-study-progress-v1','HSK/','HSK単語 ',6]].forEach(function(s){
+    var p=obj(read(s[1]));
+    if(!(p.updatedAt>0)||!(p.level>=1&&p.level<=s[4]))return;
+    var lv=s[0]==='hsk3'&&p.level===7?'7〜9':p.level,d=due(p),name=VIEW[p.view]||VIEW.list;
+    add({id:s[0],href:BASE+s[2],at:p.updatedAt,title:(L?s[3].replace('単語','词汇'):s[3])+lv+tx('級','级'),sub:name[L],
+      due:d?tx('今日の復習 '+d+'語（右上の設定から）','今天复习 '+d+'个词（从右上角设置进入）'):''});
+  });
+  var a=answered();
+  [['doga1','HSK 3級の聞き取り','HSK 3级听力'],['doga2','HSK 4級の聞き取り','HSK 4级听力']].forEach(function(s){
+    if(a[s[0]])add({id:s[0],href:BASE+s[0]+'/',title:tx(s[1],s[2]),sub:tx('解答 ','已答 ')+a[s[0]]+' / '+DOGA_TOTAL[s[0]]});
+  });
+  /* 新しく開いた順。時刻がわからないものは、上で足した順のまま後ろに並ぶ */
+  return out.map(function(o,i){o.i=i;return o}).sort(function(x,y){return y.at-x.at||x.i-y.i});
+}
+
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function arrow(){var s=el('span','go');s.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';return s}
+
+function drawRecords(){
+  var list=$('resumeList'),rec=records().slice(0,3);
+  list.textContent='';
+  rec.forEach(function(o){
+    var a=el('a');a.href=o.href;a.setAttribute('data-id',o.id);
+    var t=el('span','t'),b=el('b',null,o.title);t.appendChild(b);
+    var s=el('small');
+    if(o.zh){var z=el('span',null,o.zh);z.lang='zh-CN';s.appendChild(z);if(o.sub)s.appendChild(document.createTextNode('　'))}
+    if(o.sub)s.appendChild(document.createTextNode(o.sub));
+    if(s.childNodes.length)t.appendChild(s);
+    if(o.due)t.appendChild(el('span','due',o.due));
+    a.appendChild(t);a.appendChild(arrow());list.appendChild(a);
+  });
+  $('resume').hidden=!rec.length;
+
+  var hw=homework();
+  ['kaiwa','dokai'].forEach(function(k){
+    var f=$(k+'Foot');f.textContent='';
+    if(hw[k]){
+      var m=el('span','meter'),i=el('i');i.style.width=Math.max(3,Math.round(hw[k]/KD_TOTAL[k]*100))+'%';m.appendChild(i);f.appendChild(m);
+      f.appendChild(document.createTextNode(tx('正解 ','答对 ')+hw[k]+' / '+KD_TOTAL[k]+tx('問','题')));
+    }else f.textContent=T.all14[L];
+  });
+  var a=answered();
+  ['doga1','doga2'].forEach(function(k){$(k+'Foot').textContent=a[k]?tx('・解答 ','·已答 ')+a[k]+' / '+DOGA_TOTAL[k]:''});
+}
+
+/* どの教材を最後に開いたか（この端末の中だけ） */
+document.addEventListener('click',function(e){
+  var a=e.target.closest&&e.target.closest('a[data-id]');if(!a)return;
+  var o=obj(read('portal-opened-v1'));o[a.getAttribute('data-id')]=Date.now();
+  try{localStorage.setItem('portal-opened-v1',JSON.stringify(o))}catch(err){}
+});
+
+/* ==================== 今日の一言：dorama 各課の1文（文・訳・録音とも dorama のもの） ==================== */
+var P=[
+ [1,'male/lesson01/reading-01','你好！','Nǐ hǎo!','こんにちは。','你好！'],
+ [2,'female/lesson02/reading-01','王明老师，您好！我是山本优子。','Wáng Míng lǎoshī, nín hǎo! Wǒ shì Shānběn Yōuzǐ.','王明先生、こんにちは。私は山本優子です。'],
+ [3,'female/lesson03/reading-03','今天星期几？','Jīntiān xīngqī jǐ?','今日は何曜日ですか。'],
+ [4,'female/lesson04/reading-01','王老师，现在几点？','Wáng lǎoshī, xiànzài jǐ diǎn?','王先生、今何時ですか。'],
+ [5,'male/lesson05/reading-01','你家有几口人？','Nǐ jiā yǒu jǐ kǒu rén?','あなたの家族は何人ですか。'],
+ [6,'female/lesson06/reading-02','我每天早上七点半起床。','Wǒ měi tiān zǎoshang qī diǎn bàn qǐchuáng.','私は毎朝7時半に起きます。'],
+ [7,'male/lesson07/reading-01','你平时喜欢干什么？','Nǐ píngshí xǐhuan gàn shénme?','ふだん何をするのが好きですか。'],
+ [8,'male/lesson08/reading-01','你想喝什么？','Nǐ xiǎng hē shénme?','何を飲みたいですか。'],
+ [9,'male/lesson09/reading-04','还要喝的吗？','Hái yào hē de ma?','お飲み物もいかがですか。'],
+ [10,'female/lesson10/reading-01','你好！请问，这个多少钱？','Nǐ hǎo! Qǐngwèn, zhège duōshao qián?','すみません、これはいくらですか。'],
+ [11,'male/lesson11/reading-04','您的中文很好。','Nín de Zhōngwén hěn hǎo.','中国語がお上手ですね。'],
+ [12,'female/lesson12/reading-01','请问，洗手间在哪儿？','Qǐngwèn, xǐshǒujiān zài nǎr?','すみません、トイレはどこですか。'],
+ [13,'male/lesson13/reading-01','你去过上海迪士尼乐园吗？','Nǐ qùguo Shànghǎi Díshìní Lèyuán ma?','上海ディズニーランドに行ったことがありますか。'],
+ [14,'male/lesson14/reading-02','新年快乐！祝你身体健康，万事如意！','Xīnnián kuàilè! Zhù nǐ shēntǐ jiànkāng, wànshì rúyì!','新年おめでとうございます。健康で、すべてがうまくいきますように。']
+];
+var pi=(function(){var d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)%P.length})();
+var audio=null;
+function drawPhrase(){
+  var p=P[pi];
+  $('pCn').textContent=p[2];$('pPy').textContent=p[3];$('pJa').textContent=p[4];$('pJa').lang='ja';
+  $('pLink').href=BASE+'dorama/#lesson/'+p[0]+'/reading';
+  $('pLink').textContent=tx('ドラマ 第'+p[0]+'課を見る','看电视剧第'+p[0]+'课');
+  $('pErr').hidden=true;
+}
+function audioFailed(){var e=$('pErr');e.textContent=tx('音声を再生できませんでした。通信を確認して、もう一度押してください。','没能播放录音。请检查网络后再点一次。');e.hidden=false}
+$('play').addEventListener('click',function(){
+  if(audio)audio.pause();
+  $('pErr').hidden=true;
+  audio=new Audio(BASE+'dorama/audio/'+P[pi][1]+'.mp3');
+  var mine=audio;
+  mine.addEventListener('error',function(){if(mine===audio)audioFailed()});
+  var r=mine.play();if(r&&r.catch)r.catch(function(e){if(mine===audio&&e&&e.name!=='AbortError')audioFailed()});
+});
+$('pNext').addEventListener('click',function(){if(audio){audio.pause();audio=null}pi=(pi+1)%P.length;drawPhrase()});
+
+/* ==================== 言葉・夜間モード・キーボード ==================== */
+function drawTheme(){
+  var dark=root.getAttribute('data-theme')==='dark',b=$('themeBtn');
+  b.textContent=dark?tx('昼','日间'):tx('夜','夜间');
+  b.setAttribute('aria-label',dark?tx('昼の色にする','换成日间颜色'):tx('夜間モードにする','换成夜间颜色'));
+  document.querySelector('meta[name="theme-color"]').content=dark?'#15182e':'#f1f3fa';
+}
+function draw(){
+  root.lang=L?'zh-CN':'ja';
+  document.querySelectorAll('[data-t]').forEach(function(n){var t=T[n.getAttribute('data-t')];if(t)n.innerHTML=t[L]});
+  document.title=T.brand[L];
+  $('langBtn').textContent=tx('中文','日本語');$('langBtn').lang=tx('zh-CN','ja');
+  $('play').setAttribute('aria-label',tx('中国語を聞く','听中文'));
+  var h=new Date().getHours();
+  var g=h<5?['晚安','おそくまでお疲れさま']:h<11?['早上好','おはようございます']:h<18?['你好','こんにちは']:['晚上好','こんばんは'];
+  $('greet').innerHTML='<span lang="zh-CN">'+g[0]+'</span>　<span lang="ja">'+g[1]+'</span>';
+  drawTheme();drawRecords();drawPhrase();
+}
+$('langBtn').addEventListener('click',function(){L=L?0:1;try{localStorage.setItem('lang',L?'zh':'ja')}catch(e){}draw()});
+$('themeBtn').addEventListener('click',function(){
+  var th=root.getAttribute('data-theme')==='dark'?'light':'dark';root.setAttribute('data-theme',th);
+  try{localStorage.setItem('theme',th)}catch(e){}drawTheme();
+});
+document.addEventListener('keydown',function(e){
+  if(e.metaKey||e.ctrlKey||e.altKey||e.isComposing||!/^[1-7]$/.test(e.key))return;
+  var a=document.querySelector('a[data-key="'+e.key+'"]');if(a)a.click();
+});
+/* 教材から「戻る」で帰ってきたとき、続きの位置を新しくする */
+window.addEventListener('pageshow',function(e){if(e.persisted)draw()});
+try{L=localStorage.getItem('lang')==='zh'?1:0}catch(e){}
+draw();
+})();
+</script>
+</body>
+</html>
