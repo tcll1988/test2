@@ -1,0 +1,37 @@
+# 只在 dorama-motion-check 这个分支上运行：上线前，把改动放到 dorama 的副本上，跑一遍 dorama 自己的全部检查。
+name: Check dorama before it goes live
+on:
+  push:
+    branches: [dorama-motion-check]
+    paths: ['check/live.patch', 'check/serve.cjs', '.github/workflows/before-live.yml']
+permissions:
+  contents: read
+concurrency:
+  group: before-live
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suites: ['motion,home,controls', 'layout,voices,speaking', 'audio', 'grammar,gacha,tap']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: A copy of the site with the change
+        run: |
+          git clone -q --depth 1 https://github.com/tcll1988/dorama "$RUNNER_TEMP/site/dorama"
+          cd "$RUNNER_TEMP/site/dorama" && git log --oneline -1 && git apply --whitespace=nowarn "$GITHUB_WORKSPACE/check/live.patch" && git status --short
+          node tests/study-check.js && python3 tools/build-tap.py --check
+          cd "$RUNNER_TEMP" && npm install --no-save --package-lock=false playwright@1.62.1 && npx playwright install --with-deps chromium
+      - name: The site's own checks
+        env:
+          BROWSER_SUITES: ${{ matrix.suites }}
+        run: |
+          (node check/serve.cjs "$RUNNER_TEMP/site" >/dev/null 2>&1 &)
+          sleep 1
+          NODE_PATH="$RUNNER_TEMP/node_modules" timeout 720 node "$RUNNER_TEMP/site/dorama/tests/browser-check.cjs" http://127.0.0.1:8000/dorama/ "$RUNNER_TEMP/results.json"
