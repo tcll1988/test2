@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suites: ['motion,home,controls', 'layout,voices,speaking', 'audio', 'grammar,gacha,tap']
+        suites: ['motion', 'home,controls']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

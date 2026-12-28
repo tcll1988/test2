@@ -1,632 +1,93 @@
 diff --git a/DESIGN.md b/DESIGN.md
-index 7129e53..e1ed6b7 100644
+index e1ed6b7..aab31ae 100644
 --- a/DESIGN.md
 +++ b/DESIGN.md
-@@ -153,6 +153,16 @@
+@@ -153,7 +153,7 @@
  - **键盘与高对比模式**：全站明底使用 `3px solid var(--focus)`（扭蛋页使用 `var(--accent-dark)`），深底使用 `3px solid var(--focus-on-dark)`；原生 `<dialog:modal>` 使用 `overscroll-behavior: contain`；手机侧栏关闭时同步 `inert`、`aria-hidden="true"` 与 `visibility: hidden`；三个表面均新增 `@media (forced-colors: active)` 系统高对比边框/焦框回退。
  - **减弱动态**：全站遵循 `@media (prefers-reduced-motion: reduce)` 关闭非必要动画与过渡，静态终态保持完整可读。
  
-+### 4.7 三个动效（2026-12-28 老师决定加入，`motion.js?v=1`、`motion.css?v=1`）
-+
-+- **原位展开**：在レッスン一覧点一课（或「前回の続き」），小图从原来的位置放大成这一课的视频封面（420 毫秒）；回到一覧时缩回那张小图（340 毫秒）。小图就是封面图正中间的一块，所以两头正好对上。飞的那张图只盖在上面，不挡手指，结束就删掉；封面滚出屏幕、换到别的标签、一覧里看不到那张小图时不飞。
-+- **流体高亮**：`本文 / 単語 / 文法` 下面的蓝线、「設定」里选项的白色圆角底滑到选中的位置，到位时轻轻回弹，不会滑出两端；文字不动。
-+- **按钮回弹**：▶、「全文を聞く」、「役で会話する」、视频封面的 ▶ 等按下时缩小一点，松手弹回来。手指是在滑动页面时不弹。
-+- **边界**：只改样子，不改课文、录音、视频、学习记录、网址和页面内容。`app.js` 只有三处用到它：换页（`navigate`）、画好后对准位置（`settle`）、改设定后（`choose`）。
-+- **没有动效的时候**：`prefers-reduced-motion: reduce`、`forced-colors: active`、不支持 Web Animations 的浏览器，或在 `index.html` 里删掉 `motion.css`、`motion.js` 两行，页面和加动效以前一样。
-+- **以后加动效时**：一个画面一个主要动效；不用只有鼠标才有的效果；快慢和幅度都写在 `motion.js` 开头。
-+- **检查**：`BROWSER_SUITES=motion node tests/browser-check.cjs`。真手机和 Safari 尚未实测。
-+
- ## 5. 实测验证记录与未验证范围
+-### 4.7 三个动效（2026-12-28 老师决定加入，`motion.js?v=1`、`motion.css?v=1`）
++### 4.7 三个动效（2026-12-28 老师决定加入，`motion.js?v=2`、`motion.css?v=1`）
  
- ### 5.1 已实测验证
-diff --git a/app.js b/app.js
-index b757c1b..8d75076 100644
---- a/app.js
-+++ b/app.js
-@@ -9,6 +9,7 @@
-  *    voice-data.js        当前男女声路径、时间戳和语法朗读条目
-  *    grammar-guide.js     面向初学者的语法提示与例句分组
-  *    tap-data.js          点读：每个词的录音、文法例句的分词、本文里的文法标记
-+ *  motion.js 是三个动效；没有它时页面照样能用。
-  *
-  *  本文件分为 7 段，按顺序阅读即可：
-  *    1. 工具函数          2. 设置的保存与读取     3. 网址（路由）
-@@ -961,6 +962,7 @@
-       b.setAttribute('aria-pressed', String(b.dataset.value === String(value))));
-     $$(`[data-action="toggle-pref"][data-pref="${key}"]`).forEach(b => b.setAttribute('aria-pressed', String(value)));
-     if ((key === 'speed' || key === 'repeat') && player.queue.length) updatePlayer();
-+    window.DoramaMotion?.choose(key);   // 动效：选中的白底滑过去（motion.js）
-   }
- 
- 
-@@ -1436,9 +1438,11 @@
-     $('#pron-dialog')?.addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
-     $('#main').addEventListener('click', event => { if (event.target.closest('.home a')) homeScroll = window.scrollY; });
-     window.addEventListener('pagehide', () => stopAudio());
--    window.addEventListener('hashchange', () => { render(); if (!jump.section && !jump.line) $('#main').focus({ preventScroll: true }); });
-+    const go = () => { render(); if (!jump.section && !jump.line) $('#main').focus({ preventScroll: true }); };
-+    window.addEventListener('hashchange', () => { if (window.DoramaMotion) window.DoramaMotion.navigate(go); else go(); });   // 动效（motion.js）
- 
-     render();
-+    window.DoramaMotion?.settle();
-   }
- 
-   // 给测试脚本用的接口
+ - **原位展开**：在レッスン一覧点一课（或「前回の続き」），小图从原来的位置放大成这一课的视频封面（420 毫秒）；回到一覧时缩回那张小图（340 毫秒）。小图就是封面图正中间的一块，所以两头正好对上。飞的那张图只盖在上面，不挡手指，结束就删掉；封面滚出屏幕、换到别的标签、一覧里看不到那张小图时不飞。
+ - **流体高亮**：`本文 / 単語 / 文法` 下面的蓝线、「設定」里选项的白色圆角底滑到选中的位置，到位时轻轻回弹，不会滑出两端；文字不动。
 diff --git a/index.html b/index.html
-index e5f3313..98a8c3f 100644
+index 98a8c3f..e0fe90d 100644
 --- a/index.html
 +++ b/index.html
-@@ -33,7 +33,10 @@
-   <link rel="stylesheet" href="lesson11-trial.css?v=4">
-   <script src="voice-recorder.js?v=1" defer></script>
+@@ -35,7 +35,7 @@
    <script src="lesson11-trial.js?v=4" defer></script>
--  <script src="app.js?v=18" defer></script>
-+  <!-- 三个动效（小图放大成封面、蓝线和白底滑动、按钮回弹）。删掉这两行就全部关掉 -->
-+  <link rel="stylesheet" href="motion.css?v=1">
-+  <script src="motion.js?v=1" defer></script>
-+  <script src="app.js?v=19" defer></script>
+   <!-- 三个动效（小图放大成封面、蓝线和白底滑动、按钮回弹）。删掉这两行就全部关掉 -->
+   <link rel="stylesheet" href="motion.css?v=1">
+-  <script src="motion.js?v=1" defer></script>
++  <script src="motion.js?v=2" defer></script>
+   <script src="app.js?v=19" defer></script>
  </head>
  <body>
-   <!-- 以下各区域的内容都由 app.js 根据 config.js 生成 -->
-diff --git a/maintainer.txt b/maintainer.txt
-index 3ba45b5..c26c0e2 100644
---- a/maintainer.txt
-+++ b/maintainer.txt
-@@ -20,6 +20,8 @@
-  「役で会話する」的录音和「まねして言う」  voice-recorder.js（录音）        node tests/study-check.js
-                                           lesson11-trial.js（画面和顺序）  BROWSER_SUITES=speaking 再跑 browser-check.cjs
-  语法页的学习提示、句型和例句分组          grammar-guide.js                node tests/study-check.js
-+ 三个动效的快慢、幅度，或全部关掉          motion.js 开头的几个数字         BROWSER_SUITES=motion 再跑 browser-check.cjs
-+                                          （关掉：index.html 删掉两行）
-  页面功能（一般不用改）                    app.js（开头有目录）             保存后刷新浏览器
-  レッスン一覧的小图                       media/home/01～14.webp（320×180）  保存后刷新浏览器
- 
-diff --git a/motion.css b/motion.css
-new file mode 100644
-index 0000000..0fc29ea
---- /dev/null
-+++ b/motion.css
-@@ -0,0 +1,31 @@
-+/* ================================================================
-+ *  motion.css — 三个动效用的样式（2026-12-28，配合 motion.js）
-+ *  颜色全部用 app.css 里已有的。没有 .has-motion 时，页面和原来一样。
-+ * ================================================================ */
-+
-+/* 1. 原位展开：飞过去的那张图。在标签和顶栏的下面一层，不挡手指 */
-+.motion-picture {
-+  position: absolute; z-index: 14; overflow: hidden; pointer-events: none;
-+  background-color: var(--navy); background-position: center; background-repeat: no-repeat; background-size: auto 100%;
-+  transform-origin: center; will-change: transform, clip-path;
-+}
-+.motion-picture img { display: block; width: 100%; height: 100%; object-fit: cover; }
-+
-+/* 2. 流体高亮：标签下面的蓝线 */
-+.has-motion .tabs { position: relative; }
-+.has-motion .tab.active { border-bottom-color: transparent; }
-+.tab-line {
-+  position: absolute; left: 0; bottom: -1px; height: 3px; border-radius: 3px 3px 0 0; background: var(--blue); pointer-events: none;
-+}
-+
-+/* 2. 流体高亮：「設定」里的白色圆角底。文字在上面一层，不动 */
-+.has-motion .seg { position: relative; }
-+.has-motion .seg-option { position: relative; z-index: 1; }
-+.has-motion .seg-option[aria-pressed="true"] { background: transparent; box-shadow: none; }
-+.seg-thumb {
-+  position: absolute; z-index: 0; left: 0; top: 3px; bottom: 3px; border-radius: 7px; background: var(--paper); pointer-events: none;
-+  box-shadow: 0 1px 3px rgba(22, 37, 59, 0.14), 0 0 0 1px rgba(22, 37, 59, 0.04);
-+}
-+
-+/* 3. 按钮回弹由 motion.js 做，这里去掉原来的小缩放，免得两个叠在一起 */
-+.has-motion :is(.line-play, .play-main, .listen-all, .words-play, .grammar-listen, .dv-poster, .panel-title [data-action="play-all"]):active:not(:disabled) { transform: none; }
 diff --git a/motion.js b/motion.js
-new file mode 100644
-index 0000000..3c8170e
---- /dev/null
+index 3c8170e..adf9432 100644
+--- a/motion.js
 +++ b/motion.js
-@@ -0,0 +1,341 @@
-+/*
-+ * ================================================================
-+ *  motion.js — 三个动效（2026-12-28）
-+ * ================================================================
-+ *  1. 原位展开：在レッスン一覧点一课，那张小图从原来的位置放大成这一课的视频封面；
-+ *               回到一覧时，再缩回那张小图。
-+ *  2. 流体高亮：切换「本文・単語・文法」时，下面的蓝线滑过去；
-+ *               「設定」里的选项，白色圆角底也滑过去。文字不动。
-+ *  3. 按钮回弹：▶、「全文を聞く」、「役で会話する」按下时缩小一点，松手弹回来。
-+ *
-+ *  app.js 只在三个地方用到这个文件：navigate（换页）、settle（页面画好后）、choose（改设定后）。
-+ *  想全部关掉：在 index.html 里删掉 motion.css 和 motion.js 那两行，网站就和加动效以前一样。
-+ *  手机设了「减弱动态效果」、电脑开了高对比度模式时，也和原来一样，没有动效。
-+ *
-+ *  想调快慢和幅度，只改下面这几行（时间的单位是毫秒）。
-+ * ================================================================
-+ */
-+window.DoramaMotion = (() => {
-+  'use strict';
-+
-+  const OPEN = 420;          // 小图放大的时间
-+  const CLOSE = 340;         // 缩回去的时间
-+  const SLIDE = 420;         // 蓝线、白底滑动的时间
-+  const SPRING = 480;        // 按钮弹回来的时间
-+  const PRESS_ROUND = 0.84;  // 圆按钮按下时的大小（1 = 不变）
-+  const PRESS_WIDE = 0.955;  // 长按钮按下时的大小
-+
-+  // 会回弹的按钮
-+  const PRESSABLE = '.line-play, .play-main, .listen-all, .words-play, .grammar-listen, .rp-entry, .dv-poster, .panel-title [data-action="play-all"]';
-+  const ROUND = '.line-play, .play-main, .dv-poster-play';
-+
-+  if (typeof document === 'undefined' || !document.querySelector || !window.matchMedia) return undefined;
-+
-+  const root = document.documentElement;
-+  const $ = (selector, from = document) => from.querySelector(selector);
-+  const $$ = (selector, from = document) => [...from.querySelectorAll(selector)];
-+  const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
-+  const contrast = window.matchMedia('(forced-colors: active)');
-+  const on = () => !calm.matches && !contrast.matches && typeof root.animate === 'function';
-+
-+  // 弹簧：t 从 0 到 1，结果从 0 到 1，中间会稍微超过 1 再回来
-+  const spring = (t, damp, swing) => t >= 1 ? 1
-+    : 1 - Math.exp(-damp * t) * (Math.cos(swing * t) + damp / swing * Math.sin(swing * t));
-+  const FRAMES = 30;
-+  const frames = make => Array.from({ length: FRAMES + 1 }, (_, i) => make(i / FRAMES));
-+
-+
-+  /* ---------- 1. 原位展开 ---------- */
-+
-+  let origin = null;      // 点的是哪一张：'.home-resume'（前回の続き）还是 '.home-lesson'
-+  let systemBack = false; // 手机自己的「返回」手势已经带动画时，不再重复
-+  let flight = null;
-+
-+  const isHome = () => document.body.classList.contains('is-home');
-+  const lessonOf = hash => (String(hash).match(/^#lesson\/(\d+)\//) || [])[1];
-+
-+  // 封面图在 16:9 的框里上下留边：算出图本身的位置
-+  function pictureBox(screen, picture) {
-+    const box = screen.getBoundingClientRect();
-+    const ratio = picture?.naturalWidth ? picture.naturalHeight / picture.naturalWidth : 418 / 944;
-+    const height = Math.min(box.height, box.width * ratio);
-+    return { left: box.left, top: box.top + (box.height - height) / 2, width: box.width, height };
-+  }
-+
-+  // 至少有一半看得见（顶栏和标签挡住的不算）
-+  function visible(box) {
-+    const bar = $('.lesson-actions') || $('#topbar');
-+    const top = Math.max(0, Math.min(bar?.getBoundingClientRect().bottom || 0, innerHeight / 2));
-+    return box.width > 0 && Math.min(box.top + box.height, innerHeight) - Math.max(box.top, top) >= box.height / 2;
-+  }
-+
-+  function thumbOf(id, preferred) {
-+    const cards = $$('.home a').filter(a => lessonOf(a.getAttribute('href')) === String(id));
-+    cards.sort((a, b) => b.matches(preferred || '.home-lesson') - a.matches(preferred || '.home-lesson'));
-+    return cards.map(a => $('img', a)).find(img => img && visible(img.getBoundingClientRect())) || null;
-+  }
-+
-+  // 一张图从小图的位置飞到封面的位置（或反过来）。它只盖在页面上面，不挡手指，结束后就删掉。
-+  function fly(big, small, source, opening) {
-+    const layer = document.createElement('div');
-+    layer.className = 'motion-picture';
-+    layer.setAttribute('aria-hidden', 'true');
-+    layer.style.cssText = `left:${big.left + scrollX}px;top:${big.top + scrollY}px;width:${big.width}px;height:${big.height}px;`
-+      + `background-image:url("${source.thumb}")`;
-+    const picture = new Image();
-+    picture.alt = '';
-+    picture.src = source.scene;
-+    layer.append(picture);
-+    document.body.append(layer);
-+
-+    // 小图是封面图正中间的一块，高度一样，所以只要等比缩小，再把左右裁掉
-+    const scale = small.height / big.height;
-+    const cut = Math.max(0, (big.width - small.width / scale) / 2);
-+    const x = small.left + small.width / 2 - big.left - big.width / 2;
-+    const y = small.top + small.height / 2 - big.top - big.height / 2;
-+    const atSmall = { transform: `translate(${x}px, ${y}px) scale(${scale})`, clipPath: `inset(0 ${cut}px round ${small.radius / scale}px)` };
-+    const atBig = { transform: 'translate(0px, 0px) scale(1)', clipPath: 'inset(0 0px round 0px)' };
-+    const run = layer.animate(opening ? [atSmall, atBig] : [atBig, atSmall], {
-+      duration: opening ? OPEN : CLOSE, easing: 'cubic-bezier(.22, .9, .28, 1)', fill: 'both'
-+    });
-+    return { layer, run };
-+  }
-+
-+  function land() {
-+    if (!flight) return;
-+    clearTimeout(flight.limit);
-+    flight.cover?.forEach(a => a.cancel());
-+    flight.layer.remove();
-+    flight = null;
-+  }
-+
-+  function openLesson(update) {
-+    const id = lessonOf(location.hash);
-+    const from = thumbOf(id, origin);
-+    const small = from && { ...plain(from.getBoundingClientRect()), radius: parseFloat(getComputedStyle(from).borderRadius) || 0 };
-+    const thumb = from?.getAttribute('src');
-+    update();
-+    const poster = $('.dv-poster');
-+    const scene = poster && $('img', poster);
-+    if (!small || !scene) return;
-+    const big = pictureBox(poster, scene);
-+    if (!visible(big)) return;
-+    flight = fly(big, small, { thumb, scene: scene.getAttribute('src') }, true);
-+    const mine = flight;
-+    mine.limit = setTimeout(() => { if (flight === mine) land(); }, OPEN + 2000);   // 万一浏览器没有报告结束，也一定删掉
-+    mine.cover = [...poster.children].map(e => e.animate([{ opacity: 0 }, { opacity: 0 }], OPEN + 2000));   // 图到达之前，封面先空着
-+    $('#main').animate([{ opacity: 0 }, { opacity: 1 }], { duration: OPEN * 0.6, easing: 'ease-out' });
-+    // 到位以后，等封面图也取到了，再把上面这一层淡出（▶ 这时出现）
-+    const ready = scene.complete ? Promise.resolve() : Promise.race([
-+      new Promise(done => { scene.onload = scene.onerror = done; }), new Promise(done => setTimeout(done, 1500))]);
-+    mine.run.onfinish = () => ready.then(() => {
-+      if (flight !== mine) return;
-+      mine.cover.forEach(a => a.cancel());
-+      mine.layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'both' }).onfinish = () => { if (flight === mine) land(); };
-+    });
-+  }
-+
-+  function closeLesson(update) {
-+    const slot = $('#drama-video-slot');
-+    const screen = slot && $('.dv-screen', slot);
-+    const scene = screen && $('.dv-poster img', screen);
-+    const big = scene && pictureBox(screen, scene);
-+    const seen = big && visible(big);
-+    const source = scene?.getAttribute('src');
-+    const id = slot?.dataset.lesson;
-+    update();
-+    const to = seen && thumbOf(id, origin);
-+    if (!to) return;
-+    const small = { ...plain(to.getBoundingClientRect()), radius: parseFloat(getComputedStyle(to).borderRadius) || 0 };
-+    flight = fly(big, small, { thumb: to.getAttribute('src'), scene: source }, false);
-+    const mine = flight;
-+    mine.limit = setTimeout(() => { if (flight === mine) land(); }, CLOSE + 1000);
-+    $('.home').animate([{ opacity: 0 }, { opacity: 1 }], { duration: CLOSE * 0.6, easing: 'ease-out' });
-+    to.animate([{ opacity: 0 }, { opacity: 0 }], CLOSE);   // 图到达之前，原来的位置先空着
-+    mine.run.onfinish = () => { if (flight === mine) land(); };
-+  }
-+
-+  const plain = box => ({ left: box.left, top: box.top, width: box.width, height: box.height });
-+
-+  // 换页：app.js 把「重新画页面」交给这里，画的内容和顺序不变
-+  function navigate(update) {
-+    const skip = systemBack;
-+    systemBack = false;
-+    land();
-+    if (!on() || skip) { update(); settle(); return; }
-+    const before = isHome() ? 'home' : 'lesson';
-+    const after = /^(#|#home)?$/.test(location.hash) ? 'home' : 'lesson';
-+    const line = lineState();
-+    if (before === 'home' && after === 'lesson') openLesson(update);
-+    else if (before === 'lesson' && after === 'home') closeLesson(update);
-+    else update();
-+    settle(line);
-+  }
-+
-+
-+  /* ---------- 2. 流体高亮 ---------- */
-+
-+  // 滑动的蓝线 / 白底放在按钮下面一层，位置跟着选中的按钮
-+  function marker(track, className) {
-+    let mark = $(`:scope > .${className}`, track);
-+    if (!mark) {
-+      mark = document.createElement('span');
-+      mark.className = className;
-+      mark.setAttribute('aria-hidden', 'true');
-+      track.prepend(mark);
-+      sizes?.observe(track);
-+    }
-+    return mark;
-+  }
-+
-+  function place(mark, target) {
-+    mark.style.width = `${target.offsetWidth}px`;
-+    mark.style.transform = `translateX(${target.offsetLeft}px)`;
-+    mark.target = { x: target.offsetLeft, w: target.offsetWidth };
-+  }
-+
-+  // 前面的一边先到，后面的一边跟上，两边都轻轻回弹；不会滑出两端
-+  function slide(mark, from, to, track) {
-+    if (!from?.w || !to?.w || (from.x === to.x && from.w === to.w)) return;
-+    const low = Math.min(from.x, to.x, 2);
-+    const high = Math.max(from.x + from.w, to.x + to.w, track.clientWidth - 2);
-+    const forward = to.x > from.x;
-+    const edge = (a, b, first) => t => {
-+      let k = first ? spring(t, 9, 10) : spring(t, 6.5, 7);
-+      const over = Math.abs(b - a) * (k - 1);
-+      if (over > 6) k = 1 + 6 / Math.abs(b - a);
-+      return a + (b - a) * k;
-+    };
-+    const left = edge(from.x, to.x, !forward);
-+    const right = edge(from.x + from.w, to.x + to.w, forward);
-+    mark.getAnimations?.().forEach(a => a.cancel());
-+    mark.animate(frames(t => {
-+      const l = Math.max(low, left(t));
-+      const r = Math.min(high, right(t));
-+      return { transform: `translateX(${l.toFixed(2)}px)`, width: `${Math.max(8, r - l).toFixed(2)}px` };
-+    }), { duration: SLIDE, easing: 'linear' });
-+  }
-+
-+  // 现在蓝线在哪一课的哪个位置（换页之前记下来）
-+  function lineState() {
-+    const tab = $('.tab.active');
-+    return tab && { lesson: lessonOf(tab.getAttribute('href')), x: tab.offsetLeft, w: tab.offsetWidth };
-+  }
-+
-+  function settle(before) {
-+    root.classList.toggle('has-motion', on());
-+    if (!on()) {
-+      $$('.tab-line, .seg-thumb').forEach(mark => mark.remove());
-+      return;
-+    }
-+    const tabs = $('.tabs');
-+    const tab = $('.tab.active');
-+    if (tabs && tab) {
-+      const line = marker(tabs, 'tab-line');
-+      place(line, tab);
-+      if (before?.lesson === lessonOf(tab.getAttribute('href'))) slide(line, before, line.target, tabs);
-+    }
-+    $$('.seg').forEach(seg => {
-+      const chosen = $('[aria-pressed="true"]', seg);
-+      if (chosen) place(marker(seg, 'seg-thumb'), chosen);
-+    });
-+  }
-+
-+  // 改了一项设定（スピード等）
-+  function choose(key) {
-+    if (!on()) return;
-+    const chosen = $(`.seg-option[data-pref="${key}"][aria-pressed="true"]`);
-+    const seg = chosen?.closest('.seg');
-+    if (!seg) return;
-+    const thumb = marker(seg, 'seg-thumb');
-+    const from = thumb.target;
-+    place(thumb, chosen);
-+    slide(thumb, from, thumb.target, seg);
-+  }
-+
-+  // 打开「設定」、转屏、改窗口大小时，重新对准位置
-+  const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(entries => {
-+    for (const { target: track } of entries) {
-+      const mark = $(':scope > .tab-line, :scope > .seg-thumb', track);
-+      const chosen = $(':scope > .tab.active, :scope > [aria-pressed="true"]', track);
-+      if (!track.isConnected) sizes.unobserve(track);
-+      else if (mark && chosen && (mark.target?.x !== chosen.offsetLeft || mark.target?.w !== chosen.offsetWidth)) place(mark, chosen);
-+    }
-+  });
-+
-+
-+  /* ---------- 3. 按下微缩、松手回弹 ---------- */
-+
-+  let pressed = null;
-+
-+  const sizeOf = element => (element.matches(ROUND) ? PRESS_ROUND : PRESS_WIDE);
-+
-+  function bounce(element) {
-+    const small = sizeOf(element);
-+    element.animate(frames(t => ({ transform: `scale(${(small + (1 - small) * spring(t, 6.5, 15)).toFixed(4)})` })), { duration: SPRING, easing: 'linear' });
-+  }
-+
-+  function press(event) {
-+    if (!on() || event.button > 0) return;
-+    const button = event.target.closest?.(PRESSABLE);
-+    if (!button || button.disabled) return;
-+    release();
-+    const element = button.matches('.dv-poster') ? $('.dv-poster-play', button) : button;   // 封面只缩 ▶，图不动
-+    const hold = element.animate([{ transform: 'scale(1)' }, { transform: `scale(${sizeOf(element)})` }], { duration: 80, easing: 'ease-out', fill: 'forwards' });
-+    pressed = { element, hold, since: performance.now() };
-+  }
-+
-+  // 点得很快时也至少缩到底，再弹回来
-+  function release(event) {
-+    if (!pressed) return;
-+    const { element, hold, since } = pressed;
-+    pressed = null;
-+    if (event?.type !== 'pointerup') {   // 手指是在滑动页面：平稳地恢复，不弹
-+      hold.cancel();
-+      element.animate([{ transform: `scale(${sizeOf(element)})` }, { transform: 'scale(1)' }], { duration: 120, easing: 'ease-out' });
-+      return;
-+    }
-+    setTimeout(() => {
-+      hold.cancel();
-+      if (element.isConnected) bounce(element);
-+    }, Math.max(0, 80 - (performance.now() - since)));
-+  }
-+
-+  // 播放条每次点都会重画：让新画出来的那个按钮弹回来
-+  document.addEventListener('click', event => {
-+    const button = on() && event.target.closest?.('.play-main');
-+    if (button) setTimeout(() => {
-+      const fresh = $('.player:not([hidden]) .play-main');
-+      if (fresh && fresh !== button) bounce(fresh);
-+    }, 0);
-+  }, true);
-+
-+  document.addEventListener('pointerdown', press, { passive: true });
-+  document.addEventListener('pointerup', release, { passive: true });
-+  document.addEventListener('pointercancel', release, { passive: true });
-+
-+  // 手指碰到一课的卡片时，先把封面图取来
-+  document.addEventListener('pointerdown', event => {
-+    const id = on() && lessonOf(event.target.closest?.('.home a')?.getAttribute('href'));
-+    if (id) new Image().src = Number(id) === 11 ? 'media/trial11/taxi.webp' : `media/roleplay/${id.padStart(2, '0')}/scene.webp`;
-+  }, { passive: true });
-+
-+  // 点了页面里的链接：记下点的是哪张图；滚动位置由 app.js 管，浏览器不要先滚一次，不然封面的位置会算错
-+  document.addEventListener('click', event => {
-+    const link = event.target.closest?.('a[href^="#"]');
-+    if (!link || !on()) return;
-+    if (link.closest('.home')) origin = link.matches('.home-resume') ? '.home-resume' : '.home-lesson';
-+    if (link.closest('.sidebar, .bottom-nav')) origin = null;
-+    try { history.scrollRestoration = 'manual'; } catch { /* 不支持时照原来的样子 */ }
-+  }, true);
-+  window.addEventListener('pagehide', () => { try { history.scrollRestoration = 'auto'; } catch { /* 同上 */ } });
-+  window.addEventListener('popstate', event => { systemBack = event.hasUAVisualTransition === true; }, true);
-+
-+  calm.addEventListener?.('change', () => settle());
-+  contrast.addEventListener?.('change', () => settle());
-+
-+  return {
-+    navigate, settle, choose,
-+    get on() { return on(); }
-+  };
-+})();
+@@ -149,10 +149,12 @@ window.DoramaMotion = (() => {
+     const small = { ...plain(to.getBoundingClientRect()), radius: parseFloat(getComputedStyle(to).borderRadius) || 0 };
+     flight = fly(big, small, { thumb: to.getAttribute('src'), scene: source }, false);
+     const mine = flight;
+-    mine.limit = setTimeout(() => { if (flight === mine) land(); }, CLOSE + 1000);
++    mine.limit = setTimeout(() => { if (flight === mine) land(); }, CLOSE + 2000);
+     $('.home').animate([{ opacity: 0 }, { opacity: 1 }], { duration: CLOSE * 0.6, easing: 'ease-out' });
+     to.animate([{ opacity: 0 }, { opacity: 0 }], CLOSE);   // 图到达之前，原来的位置先空着
+-    mine.run.onfinish = () => { if (flight === mine) land(); };
++    // 直接用链接打开一课的学生，小图可能还没取来：等它到了再把上面这一层拿掉，不会空一下
++    const ready = to.decode ? Promise.race([to.decode().catch(() => {}), new Promise(done => setTimeout(done, CLOSE + 1500))]) : Promise.resolve();
++    mine.run.onfinish = () => ready.then(() => { if (flight === mine) land(); });
+   }
+ 
+   const plain = box => ({ left: box.left, top: box.top, width: box.width, height: box.height });
 diff --git a/tests/browser-check.cjs b/tests/browser-check.cjs
-index 751601f..64d743d 100644
+index 64d743d..b4aeedd 100644
 --- a/tests/browser-check.cjs
 +++ b/tests/browser-check.cjs
-@@ -935,10 +935,92 @@ async function speakingPractice() {
-   console.log('Speaking practice PASS');
+@@ -1004,6 +1004,21 @@ async function motionEffects() {
+     assert(Math.abs((await button.boundingBox()).width-size)<0.5,'button keeps another size');
+     await closeAudio(page);
+   } finally {await page.close();}
++  // A lesson opened by its own link: the list picture comes late, and the flying picture waits on top of its place until then.
++  const late=await makePage({viewport:{width:390,height:844}});
++  try {
++    let send; const asked=new Promise(done=>{send=done;});
++    await late.route('**/media/home/11.webp',async r=>{await asked;await r.continue();});
++    await route(late,11);
++    await late.locator('.dv-poster img').evaluate(img=>img.decode());
++    await late.locator('.back-home').click();
++    await late.locator('.home-resume').waitFor();
++    await late.waitForTimeout(900);
++    assert.equal(await late.locator('.motion-picture').count(),1,'an empty place while the list picture loads');
++    send();
++    await late.waitForFunction(()=>!document.querySelector('.motion-picture'),null,{timeout:6000});
++    assert(await late.locator('.home-resume img').evaluate(img=>img.complete && img.naturalWidth>0));
++  } finally {await late.close();}
+   const calm=await makePage({viewport:{width:390,height:844},reducedMotion:'reduce'});
+   try {
+     await calm.goto(base);
+@@ -1013,7 +1028,7 @@ async function motionEffects() {
+     await calm.locator('.back-home').click(); await calm.locator('.home').waitFor();
+     assert.equal(await calm.evaluate(()=>window.__pictures+document.querySelectorAll('.tab-line,.seg-thumb,.has-motion').length),0);
+   } finally {await calm.close();}
+-  report.checks.motion={opensFromItsPicture:[1,5,11,14],listPlaceKept:true,quickChangeLeavesNothing:true,lineAndBaseOnTarget:true,buttonReturns:true,reducedMotionOff:true};
++  report.checks.motion={opensFromItsPicture:[1,5,11,14],listPlaceKept:true,quickChangeLeavesNothing:true,waitsForLatePicture:true,lineAndBaseOnTarget:true,buttonReturns:true,reducedMotionOff:true};
+   console.log('Motion effects PASS');
  }
  
-+// Motion (motion.js): the list picture opens into the lesson's cover from its own place and goes back, the line and the
-+// white base end exactly on the chosen item, a pressed button returns to its size, and "less motion" turns all of it off.
-+async function motionEffects() {
-+  const page=await makePage({viewport:{width:390,height:844}});
-+  try {
-+    const near=(a,b,what)=>a.forEach((v,i)=>assert(Math.abs(v-b[i])<=1,`${what}: ${a} / ${b}`));
-+    const rect=selector=>page.locator(selector).first().evaluate(el=>{const r=el.getBoundingClientRect();return [r.left,r.top,r.width,r.height];});
-+    const landed=()=>page.waitForFunction(()=>!document.querySelector('.motion-picture'),null,{timeout:6000});
-+    await page.goto(base);
-+    await page.locator('.home-lesson').nth(13).waitFor();
-+    for(const id of [1,5,11,14]) {
-+      const card=`.home-lesson[href="#lesson/${id}/reading"]`;
-+      await page.locator(card).scrollIntoViewIfNeeded();
-+      await page.evaluate(card=>document.querySelector(card+' img').decode(),card);
-+      const place=await page.evaluate(()=>scrollY), small=await rect(card+' img');
-+      // Click and hold the picture at its first moment, all inside the page, so that nothing moves in between.
-+      const start=await page.evaluate(card=>new Promise((done,fail)=>{
-+        document.querySelector(card).click();
-+        let tries=0;
-+        (function look(){
-+          const el=document.querySelector('.motion-picture');
-+          if(!el) return tries++<120 ? requestAnimationFrame(look) : fail(new Error('no picture for '+card));
-+          const move=el.getAnimations()[0]; move.pause(); move.currentTime=0;
-+          const r=el.getBoundingClientRect(), scale=r.height/el.offsetHeight, cut=parseFloat(getComputedStyle(el).clipPath.split(' ')[1])*scale;
-+          move.play();
-+          done([r.left+cut,r.top,r.width-2*cut,r.height]);
-+        })();
-+      }),card);
-+      near(start,small,`lesson ${id} does not open from its picture`);
-+      await page.locator(`.tab.active[href="#lesson/${id}/reading"]`).waitFor();
-+      await landed();
-+      assert.equal(await page.locator('.dv-poster-play').evaluate(el=>getComputedStyle(el).opacity),'1');
-+      await page.locator('.back-home').click();
-+      await page.locator('.home').waitFor(); await landed();
-+      assert(Math.abs(await page.evaluate(()=>scrollY)-place)<=1,`list moved after lesson ${id}`);
-+    }
-+    // Opening another page before the picture lands leaves nothing behind.
-+    await page.locator('.home-lesson[href="#lesson/14/reading"]').click();
-+    await page.evaluate(()=>{location.hash='#lesson/3/words';});
-+    await page.locator('.tab.active[href="#lesson/3/words"]').waitFor();
-+    assert.equal(await page.locator('.motion-picture').count(),0);
-+    const settled=()=>page.waitForFunction(()=>document.querySelectorAll('.tab-line,.seg-thumb').length && [...document.querySelectorAll('.tab-line,.seg-thumb')].every(el=>!el.getAnimations().length));
-+    for(const view of ['grammar','reading','words']) {
-+      await page.locator(`.tab[href="#lesson/3/${view}"]`).click();
-+      await page.locator(`.tab.active[href="#lesson/3/${view}"]`).waitFor(); await settled();
-+      assert.equal(await page.locator('.tab-line').count(),1);
-+      const [left,,width]=await rect('.tab-line'), tab=await rect('.tab.active');
-+      near([left,width],[tab[0],tab[2]],`line under ${view}`);
-+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-+    }
-+    for(const [key,value] of [['speed',0.65],['speed',1.5],['repeat',3],['voice','male'],['voice','female'],['speed',1]]) {
-+      await setPref(page,key,value); await settled();
-+      const spot=await page.locator(`.seg-option[data-pref="${key}"][data-value="${value}"]`).evaluate(el=>{
-+        const box=e=>{const r=e.getBoundingClientRect();return [r.left,r.width];};
-+        return {pressed:el.getAttribute('aria-pressed'),option:box(el),base:box(el.parentElement.querySelector('.seg-thumb'))};
-+      });
-+      assert.equal(spot.pressed,'true'); near(spot.base,spot.option,`white base ${key} ${value}`);
-+    }
-+    await route(page,3);
-+    const button=page.locator('.line-play').first(); await button.scrollIntoViewIfNeeded();
-+    const size=(await button.boundingBox()).width;
-+    await button.hover(); await page.mouse.down(); await page.waitForTimeout(160);
-+    assert((await button.boundingBox()).width<size-2,'button does not shrink');
-+    await page.mouse.up();
-+    await page.waitForFunction(()=>window.__checkedAudio.currentTime>0.03 && !window.__checkedAudio.paused);
-+    await page.waitForFunction(()=>!document.querySelector('.line-play').getAnimations().length);
-+    assert(Math.abs((await button.boundingBox()).width-size)<0.5,'button keeps another size');
-+    await closeAudio(page);
-+  } finally {await page.close();}
-+  const calm=await makePage({viewport:{width:390,height:844},reducedMotion:'reduce'});
-+  try {
-+    await calm.goto(base);
-+    await calm.evaluate(()=>{window.__pictures=0;new MutationObserver(list=>list.forEach(m=>m.addedNodes.forEach(n=>{if(n.className==='motion-picture')window.__pictures++;}))).observe(document.body,{childList:true});});
-+    await calm.locator('.home-lesson').first().click();
-+    await calm.locator('.tab.active[href="#lesson/1/reading"]').waitFor();
-+    await calm.locator('.back-home').click(); await calm.locator('.home').waitFor();
-+    assert.equal(await calm.evaluate(()=>window.__pictures+document.querySelectorAll('.tab-line,.seg-thumb,.has-motion').length),0);
-+  } finally {await calm.close();}
-+  report.checks.motion={opensFromItsPicture:[1,5,11,14],listPlaceKept:true,quickChangeLeavesNothing:true,lineAndBaseOnTarget:true,buttonReturns:true,reducedMotionOff:true};
-+  console.log('Motion effects PASS');
-+}
-+
- (async()=>{
-   browser=await chromium.launch({...(process.env.CHROMIUM_PATH ? {executablePath:process.env.CHROMIUM_PATH} : {}),headless:true,args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']});
-   try {
--    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice};
-+    const available={home:homeAndFirstScreen,layout:routesAndLayout,audio:allAudio,controls,voices:voiceControls,grammar:grammarExperience,gacha:gachaExperience,tap:tapToHear,speaking:speakingPractice,motion:motionEffects};
-     const selected=process.env.BROWSER_SUITES ? process.env.BROWSER_SUITES.split(',') : Object.keys(available);
-     assert(selected.length && selected.every(name=>available[name]),'unknown BROWSER_SUITES');
-     report.suites=selected;
-diff --git a/tests/study-check.js b/tests/study-check.js
-index 79d4a42..d6b1d27 100644
---- a/tests/study-check.js
-+++ b/tests/study-check.js
-@@ -200,6 +200,7 @@ function check(root) {
-   if (!sources.includes('tap-data.js') || sources.indexOf('tap-data.js') > sources.indexOf('app.js')) note('tap-data.js must load before app.js');
-   if (!sources.includes('config.js') || sources.indexOf('config.js') > sources.indexOf('app.js')) note('config.js must load before app.js');
-   if (!sources.includes('voice-recorder.js') || sources.indexOf('voice-recorder.js') > sources.indexOf('lesson11-trial.js')) note('voice-recorder.js must load before lesson11-trial.js');
-+  if (!sources.includes('motion.js') || sources.indexOf('motion.js') > sources.indexOf('app.js')) note('motion.js must load before app.js');
-   if (!sources.includes('course-data.js') || !sources.includes('app.js')) note('page scripts ' + sources.join(','));
-   return failures;
- }
-diff --git a/tools/pack-web.py b/tools/pack-web.py
-index f0582cd..64b2d09 100644
---- a/tools/pack-web.py
-+++ b/tools/pack-web.py
-@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
- PAGE_FILES = [
-     "index.html", "app.css", "app.js", "config.js", "course-data.js",
-     "reading-alignment.js", "manifest.webmanifest",
--    "voice-data.js", "grammar-guide.js", "tap-data.js",
-+    "voice-data.js", "grammar-guide.js", "tap-data.js", "motion.js", "motion.css",
- ]
- for directory in ("game", "hanzi-gacha"):
-     PAGE_FILES += sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / directory).rglob("*")
-diff --git a/tools/verify-site.py b/tools/verify-site.py
-index 6057347..600965f 100644
---- a/tools/verify-site.py
-+++ b/tools/verify-site.py
-@@ -35,7 +35,7 @@ def main():
-     deadline = time.monotonic() + args.wait
-     while True:
-         try:
--            for name in ("index.html", "app.js", "voice-data.js", "tap-data.js", "lesson11-trial.js", "hanzi-gacha/index.html"):
-+            for name in ("index.html", "app.js", "voice-data.js", "tap-data.js", "lesson11-trial.js", "motion.js", "motion.css", "hanzi-gacha/index.html"):
-                 assert sha(download(base, name)) == sha((ROOT / name).read_bytes()), "Old release: " + name
-             break
-         except Exception as exc:
-@@ -50,7 +50,7 @@ def main():
-     audio += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "audio" / "tap").rglob("*.mp3"))
-     files = ["index.html", "app.js", "app.css", "config.js", "course-data.js",
-              "reading-alignment.js", "voice-data.js", "grammar-guide.js", "tap-data.js", "manifest.webmanifest"]
--    files += ["lesson-video-ui.js", "lesson-video.css", "lesson11-trial.js", "lesson11-trial.css", "voice-recorder.js"]
-+    files += ["lesson-video-ui.js", "lesson-video.css", "lesson11-trial.js", "lesson11-trial.css", "voice-recorder.js", "motion.js", "motion.css"]
-     files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "icons").glob("*.png"))
-     files += sorted(path.relative_to(ROOT).as_posix() for path in (ROOT / "media" / "home").glob("*.webp"))
-     for directory in ("game", "hanzi-gacha"):
 diff --git "a/\345\244\215\346\237\245\350\257\264\346\230\216.txt" "b/\345\244\215\346\237\245\350\257\264\346\230\216.txt"
-index 57a316e..028c6b9 100644
+index 028c6b9..f75cdba 100644
 --- "a/\345\244\215\346\237\245\350\257\264\346\230\216.txt"
 +++ "b/\345\244\215\346\237\245\350\257\264\346\230\216.txt"
-@@ -1,3 +1,15 @@
-+2026-12-28 三个动效
-+
-+- 原位展开：在レッスン一覧点一课，小图从原来的位置放大成视频封面；回到一覧时缩回去。
-+- 流体高亮：「本文」「単語」「文法」下面的蓝线、「設定」里的白色圆角底会滑过去，文字不动。
-+- 按钮回弹：▶、「全文を聞く」、「役で会話する」等按下时缩小一点，松手弹回来。
-+- 只加了 motion.js 和 motion.css，app.js 有三处用到它。课文、录音、视频、学习记录和每课的链接都没有改。
-+- 手机设了「視差効果を減らす」（减弱动态效果）时没有动效，和以前一样。
-+- 真手机和 Safari 没有试过。
-+- 想全部关掉：index.html 里删掉 motion.css 和 motion.js 那两行。
-+  想换回旧版：在 GitHub 上还原（revert）这一次提交，之前的版本是 303368e。
-+
-+──────────────────────────────────────────
- 2026-12-23 点读：点中文就能听
+@@ -7,7 +7,7 @@
+ - 手机设了「視差効果を減らす」（减弱动态效果）时没有动效，和以前一样。
+ - 真手机和 Safari 没有试过。
+ - 想全部关掉：index.html 里删掉 motion.css 和 motion.js 那两行。
+-  想换回旧版：在 GitHub 上还原（revert）这一次提交，之前的版本是 303368e。
++  想换回旧版：在 GitHub 上还原（revert）2026-12-28 的两次提交，之前的版本是 303368e。
  
- - 不用再按「再生」：点一个词读这个词，点这一行的其他地方（拼音、日语、空白处）读整句。
+ ──────────────────────────────────────────
+ 2026-12-23 点读：点中文就能听
