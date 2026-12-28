@@ -16,7 +16,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suites: ['motion', 'home,controls']
+        suites: ['home,layout,audio,controls,voices,grammar,gacha,tap,speaking,motion', 'motion-again']
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,9 +29,15 @@ jobs:
           node tests/study-check.js && python3 tools/build-tap.py --check
           cd "$RUNNER_TEMP" && npm install --no-save --package-lock=false playwright@1.62.1 && npx playwright install --with-deps chromium
       - name: The site's own checks
-        env:
-          BROWSER_SUITES: ${{ matrix.suites }}
         run: |
           (node check/serve.cjs "$RUNNER_TEMP/site" >/dev/null 2>&1 &)
           sleep 1
-          NODE_PATH="$RUNNER_TEMP/node_modules" timeout 720 node "$RUNNER_TEMP/site/dorama/tests/browser-check.cjs" http://127.0.0.1:8000/dorama/ "$RUNNER_TEMP/results.json"
+          export NODE_PATH="$RUNNER_TEMP/node_modules"
+          T="$RUNNER_TEMP/site/dorama/tests/browser-check.cjs"
+          if [ "${{ matrix.suites }}" = motion-again ]; then
+            # the motion suite again and again while the machine is kept busy
+            for n in 1 2 3 4 5 6; do (while :; do :; done) & done
+            for n in 1 2 3 4 5 6 7 8; do BROWSER_SUITES=motion timeout 120 node "$T" http://127.0.0.1:8000/dorama/ "$RUNNER_TEMP/r$n.json"  || exit 1; done
+          else
+            timeout 720 node "$T" http://127.0.0.1:8000/dorama/ "$RUNNER_TEMP/results.json"
+          fi

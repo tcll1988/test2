@@ -1,93 +1,28 @@
-diff --git a/DESIGN.md b/DESIGN.md
-index e1ed6b7..aab31ae 100644
---- a/DESIGN.md
-+++ b/DESIGN.md
-@@ -153,7 +153,7 @@
- - **键盘与高对比模式**：全站明底使用 `3px solid var(--focus)`（扭蛋页使用 `var(--accent-dark)`），深底使用 `3px solid var(--focus-on-dark)`；原生 `<dialog:modal>` 使用 `overscroll-behavior: contain`；手机侧栏关闭时同步 `inert`、`aria-hidden="true"` 与 `visibility: hidden`；三个表面均新增 `@media (forced-colors: active)` 系统高对比边框/焦框回退。
- - **减弱动态**：全站遵循 `@media (prefers-reduced-motion: reduce)` 关闭非必要动画与过渡，静态终态保持完整可读。
- 
--### 4.7 三个动效（2026-12-28 老师决定加入，`motion.js?v=1`、`motion.css?v=1`）
-+### 4.7 三个动效（2026-12-28 老师决定加入，`motion.js?v=2`、`motion.css?v=1`）
- 
- - **原位展开**：在レッスン一覧点一课（或「前回の続き」），小图从原来的位置放大成这一课的视频封面（420 毫秒）；回到一覧时缩回那张小图（340 毫秒）。小图就是封面图正中间的一块，所以两头正好对上。飞的那张图只盖在上面，不挡手指，结束就删掉；封面滚出屏幕、换到别的标签、一覧里看不到那张小图时不飞。
- - **流体高亮**：`本文 / 単語 / 文法` 下面的蓝线、「設定」里选项的白色圆角底滑到选中的位置，到位时轻轻回弹，不会滑出两端；文字不动。
-diff --git a/index.html b/index.html
-index 98a8c3f..e0fe90d 100644
---- a/index.html
-+++ b/index.html
-@@ -35,7 +35,7 @@
-   <script src="lesson11-trial.js?v=4" defer></script>
-   <!-- 三个动效（小图放大成封面、蓝线和白底滑动、按钮回弹）。删掉这两行就全部关掉 -->
-   <link rel="stylesheet" href="motion.css?v=1">
--  <script src="motion.js?v=1" defer></script>
-+  <script src="motion.js?v=2" defer></script>
-   <script src="app.js?v=19" defer></script>
- </head>
- <body>
-diff --git a/motion.js b/motion.js
-index 3c8170e..adf9432 100644
---- a/motion.js
-+++ b/motion.js
-@@ -149,10 +149,12 @@ window.DoramaMotion = (() => {
-     const small = { ...plain(to.getBoundingClientRect()), radius: parseFloat(getComputedStyle(to).borderRadius) || 0 };
-     flight = fly(big, small, { thumb: to.getAttribute('src'), scene: source }, false);
-     const mine = flight;
--    mine.limit = setTimeout(() => { if (flight === mine) land(); }, CLOSE + 1000);
-+    mine.limit = setTimeout(() => { if (flight === mine) land(); }, CLOSE + 2000);
-     $('.home').animate([{ opacity: 0 }, { opacity: 1 }], { duration: CLOSE * 0.6, easing: 'ease-out' });
-     to.animate([{ opacity: 0 }, { opacity: 0 }], CLOSE);   // 图到达之前，原来的位置先空着
--    mine.run.onfinish = () => { if (flight === mine) land(); };
-+    // 直接用链接打开一课的学生，小图可能还没取来：等它到了再把上面这一层拿掉，不会空一下
-+    const ready = to.decode ? Promise.race([to.decode().catch(() => {}), new Promise(done => setTimeout(done, CLOSE + 1500))]) : Promise.resolve();
-+    mine.run.onfinish = () => ready.then(() => { if (flight === mine) land(); });
-   }
- 
-   const plain = box => ({ left: box.left, top: box.top, width: box.width, height: box.height });
 diff --git a/tests/browser-check.cjs b/tests/browser-check.cjs
-index 64d743d..b4aeedd 100644
+index b4aeedd..72d4917 100644
 --- a/tests/browser-check.cjs
 +++ b/tests/browser-check.cjs
-@@ -1004,6 +1004,21 @@ async function motionEffects() {
-     assert(Math.abs((await button.boundingBox()).width-size)<0.5,'button keeps another size');
-     await closeAudio(page);
-   } finally {await page.close();}
-+  // A lesson opened by its own link: the list picture comes late, and the flying picture waits on top of its place until then.
-+  const late=await makePage({viewport:{width:390,height:844}});
-+  try {
-+    let send; const asked=new Promise(done=>{send=done;});
-+    await late.route('**/media/home/11.webp',async r=>{await asked;await r.continue();});
-+    await route(late,11);
-+    await late.locator('.dv-poster img').evaluate(img=>img.decode());
-+    await late.locator('.back-home').click();
-+    await late.locator('.home-resume').waitFor();
-+    await late.waitForTimeout(900);
-+    assert.equal(await late.locator('.motion-picture').count(),1,'an empty place while the list picture loads');
-+    send();
-+    await late.waitForFunction(()=>!document.querySelector('.motion-picture'),null,{timeout:6000});
-+    assert(await late.locator('.home-resume img').evaluate(img=>img.complete && img.naturalWidth>0));
-+  } finally {await late.close();}
-   const calm=await makePage({viewport:{width:390,height:844},reducedMotion:'reduce'});
-   try {
-     await calm.goto(base);
-@@ -1013,7 +1028,7 @@ async function motionEffects() {
-     await calm.locator('.back-home').click(); await calm.locator('.home').waitFor();
-     assert.equal(await calm.evaluate(()=>window.__pictures+document.querySelectorAll('.tab-line,.seg-thumb,.has-motion').length),0);
-   } finally {await calm.close();}
--  report.checks.motion={opensFromItsPicture:[1,5,11,14],listPlaceKept:true,quickChangeLeavesNothing:true,lineAndBaseOnTarget:true,buttonReturns:true,reducedMotionOff:true};
-+  report.checks.motion={opensFromItsPicture:[1,5,11,14],listPlaceKept:true,quickChangeLeavesNothing:true,waitsForLatePicture:true,lineAndBaseOnTarget:true,buttonReturns:true,reducedMotionOff:true};
-   console.log('Motion effects PASS');
- }
- 
-diff --git "a/\345\244\215\346\237\245\350\257\264\346\230\216.txt" "b/\345\244\215\346\237\245\350\257\264\346\230\216.txt"
-index 028c6b9..f75cdba 100644
---- "a/\345\244\215\346\237\245\350\257\264\346\230\216.txt"
-+++ "b/\345\244\215\346\237\245\350\257\264\346\230\216.txt"
-@@ -7,7 +7,7 @@
- - 手机设了「視差効果を減らす」（减弱动态效果）时没有动效，和以前一样。
- - 真手机和 Safari 没有试过。
- - 想全部关掉：index.html 里删掉 motion.css 和 motion.js 那两行。
--  想换回旧版：在 GitHub 上还原（revert）这一次提交，之前的版本是 303368e。
-+  想换回旧版：在 GitHub 上还原（revert）2026-12-28 的两次提交，之前的版本是 303368e。
- 
- ──────────────────────────────────────────
- 2026-12-23 点读：点中文就能听
+@@ -996,8 +996,9 @@ async function motionEffects() {
+     await route(page,3);
+     const button=page.locator('.line-play').first(); await button.scrollIntoViewIfNeeded();
+     const size=(await button.boundingBox()).width;
+-    await button.hover(); await page.mouse.down(); await page.waitForTimeout(160);
+-    assert((await button.boundingBox()).width<size-2,'button does not shrink');
++    // Wait for the state, not for a fixed time: with every suite running at once the machine draws few frames a second.
++    await button.hover(); await page.mouse.down();
++    await page.waitForFunction(size=>document.querySelector('.line-play').getBoundingClientRect().width<size-2,size);
+     await page.mouse.up();
+     await page.waitForFunction(()=>window.__checkedAudio.currentTime>0.03 && !window.__checkedAudio.paused);
+     await page.waitForFunction(()=>!document.querySelector('.line-play').getAnimations().length);
+@@ -1013,8 +1014,9 @@ async function motionEffects() {
+     await late.locator('.dv-poster img').evaluate(img=>img.decode());
+     await late.locator('.back-home').click();
+     await late.locator('.home-resume').waitFor();
+-    await late.waitForTimeout(900);
+-    assert.equal(await late.locator('.motion-picture').count(),1,'an empty place while the list picture loads');
++    // The picture has arrived and is still there, although the list picture is not.
++    await late.waitForFunction(()=>document.querySelector('.motion-picture')?.getAnimations()[0]?.playState==='finished');
++    assert.equal(await late.locator('.home-resume img').evaluate(img=>img.naturalWidth),0);
+     send();
+     await late.waitForFunction(()=>!document.querySelector('.motion-picture'),null,{timeout:6000});
+     assert(await late.locator('.home-resume img').evaluate(img=>img.complete && img.naturalWidth>0));
