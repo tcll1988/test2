@@ -1,0 +1,38 @@
+# 只在 dorama-motion-check 这个分支上运行：用真的浏览器按手机宽度试样本，结果存回本分支的 check/results。
+name: Try the motion sample
+on:
+  push:
+    branches: [dorama-motion-check]
+    paths: ['dorama-3motions/**', 'check/*.cjs', '.github/workflows/motion-check.yml']
+permissions:
+  contents: write
+concurrency:
+  group: motion-check
+  cancel-in-progress: true
+jobs:
+  try:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Browsers and the course site next to the sample
+        run: |
+          mkdir -p "$RUNNER_TEMP/site/test2"
+          git clone -q --depth 1 https://github.com/tcll1988/dorama "$RUNNER_TEMP/site/dorama"
+          cp -r dorama-3motions "$RUNNER_TEMP/site/test2/"
+          cd "$RUNNER_TEMP" && npm install --no-save --package-lock=false playwright@1.62.1 && npx playwright install --with-deps chromium webkit
+      - name: Try it
+        continue-on-error: true
+        run: |
+          mkdir -p check/results
+          (cd "$RUNNER_TEMP/site" && python3 -m http.server 8000 >/dev/null 2>&1 &)
+          sleep 2
+          for b in chromium webkit; do NODE_PATH="$RUNNER_TEMP/node_modules" timeout 240 node check/try.cjs $b > check/results/$b.txt 2>&1 & done; wait
+      - name: Keep the results on this branch
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add check/results && git commit -q -m "Results of the motion check" && git push -q || true
