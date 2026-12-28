@@ -30,7 +30,9 @@ jobs:
           mkdir -p check/results
           (cd "$RUNNER_TEMP/site" && python3 -m http.server 8000 >/dev/null 2>&1 &)
           sleep 2
-          for b in chromium webkit; do NODE_PATH="$RUNNER_TEMP/node_modules" timeout 240 node check/try.cjs $b > check/results/$b.txt 2>&1 & done; NODE_PATH="$RUNNER_TEMP/node_modules" timeout 100 node check/debug.cjs > check/results/debug.txt 2>&1 & wait
+          python3 check/mktrial.py "$RUNNER_TEMP/site"
+          NODE_PATH="$RUNNER_TEMP/node_modules" timeout 150 node check/trial.cjs > check/results/trial.txt 2>&1
+          NODE_PATH="$RUNNER_TEMP/node_modules" timeout 200 node check/try.cjs chromium > check/results/chromium.txt 2>&1
       - name: Keep the results on this branch
         run: |
           git config user.name 'github-actions[bot]'
