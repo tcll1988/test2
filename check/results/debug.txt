@@ -1,0 +1,90 @@
+  page: 366 animate DIV {"duration":300,"fill":"forwards"} running
+  page: 366 animate DIV {"duration":300,"fill":"forwards"} running
+  page: 1266 finish 
+  page: 1266 finish 
+time, timeline, animation, transform, scale
+0 373 0 100 100
+== open 2
+  page: 1454 popstate false
+  page: 1462 hashchange #lesson/2/reading on true
+  page: 1806 animate motion-picture {"duration":420,"easing":"cubic-bezier(.22, .9, .28, 1)","fi running
+  page: 1806 animate IMG 2420 running
+  page: 1806 animate dv-poster-play 2420 running
+  page: 1806 animate dv-poster-label 2420 running
+  page: 1806 animate dv-reading {"duration":252,"easing":"ease-out"} running
+  page: 1914 finish dv-reading
+  page: 1914 finish motion-picture
+  page: 2373 animate motion-picture {"duration":140,"fill":"both"} running
+   left: 1 class: has-motion
+== words
+  page: 3362 cancel 
+  page: 3362 cancel dv-poster-play
+  page: 3362 cancel dv-poster-label
+  page: 3362 finish motion-picture
+  page: 3684 popstate false
+  page: 3684 hashchange #lesson/2/words on true
+  page: 3730 animate tab-line {"duration":420,"easing":"linear"} running
+  page: 4897 finish tab-line
+   left: 0 class: has-motion
+== reading
+  page: 5165 popstate false
+  page: 5166 hashchange #lesson/2/reading on true
+  page: 5181 animate tab-line {"duration":420,"easing":"linear"} running
+  page: 5668 finish tab-line
+   left: 0 class: has-motion
+== home
+  page: 6428 popstate false
+  page: 6428 hashchange #home on true
+  page: 6460 animate motion-picture {"duration":340,"easing":"cubic-bezier(.22, .9, .28, 1)","fi running
+  page: 6460 animate home {"duration":204,"easing":"ease-out"} running
+  page: 6460 animate IMG 340 running
+  page: 6679 finish home
+  page: 6803 finish motion-picture
+  page: 6803 finish 
+   left: 0 class: has-motion
+== open 3
+  page: 7724 popstate false
+  page: 7727 hashchange #lesson/3/reading on true
+  page: 7770 animate motion-picture {"duration":420,"easing":"cubic-bezier(.22, .9, .28, 1)","fi running
+  page: 7770 animate IMG 2420 running
+  page: 7771 animate dv-poster-play 2420 running
+  page: 7771 animate dv-poster-label 2420 running
+  page: 7771 animate dv-reading {"duration":252,"easing":"ease-out"} running
+  page: 8214 finish dv-reading
+  page: 8214 finish motion-picture
+  page: 8214 animate motion-picture {"duration":140,"fill":"both"} running
+  page: 8905 cancel 
+  page: 8907 cancel dv-poster-play
+  page: 8907 cancel dv-poster-label
+  page: 8907 finish motion-picture
+   left: 0 class: has-motion
+== back key
+  page: 8999 popstate false
+  page: 8999 hashchange #home on true
+  page: 9014 animate motion-picture {"duration":340,"easing":"cubic-bezier(.22, .9, .28, 1)","fi running
+  page: 9016 animate home {"duration":204,"easing":"ease-out"} running
+  page: 9016 animate IMG 340 running
+  page: 9266 finish home
+  page: 9357 finish motion-picture
+  page: 9357 finish 
+   left: 0 class: has-motion
+== open 3
+  page: 10253 popstate false
+  page: 10253 hashchange #lesson/3/reading on true
+  page: 10277 animate motion-picture {"duration":420,"easing":"cubic-bezier(.22, .9, .28, 1)","fi running
+  page: 10277 animate IMG 2420 running
+  page: 10277 animate dv-poster-play 2420 running
+  page: 10278 animate dv-poster-label 2420 running
+  page: 10278 animate dv-reading {"duration":252,"easing":"ease-out"} running
+  page: 10536 finish dv-reading
+  page: 11328 finish motion-picture
+  page: 11328 animate motion-picture {"duration":140,"fill":"both"} running
+  page: 11370 cancel 
+  page: 11370 cancel dv-poster-play
+  page: 11371 cancel dv-poster-label
+   left: 1 class: has-motion
+== press
+  page: 12030 finish motion-picture
+  page: 12329 animate icon-button line-play {"duration":80,"easing":"ease-out","fill":"forwards"} running
+  page: 12539 animate icon-button line-play {"duration":480,"easing":"linear"} running
+   left: 0 class: has-motion

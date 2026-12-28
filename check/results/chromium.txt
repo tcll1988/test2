@@ -1,5 +1,5 @@
 list picture: [23,411,76,52]
-open: effects running: 3
+open: effects running: 5
 open: picture at the start (same as list picture): [23.1,411,75.9,52]
 open: extra picture left behind: 0
 open: cover: [15,109,360,202.5]

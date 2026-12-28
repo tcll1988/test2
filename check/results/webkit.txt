@@ -1,16 +1,16 @@
 list picture: [23,411,76,52]
-open: effects running: 3
+open: effects running: 5
 open: picture at the start (same as list picture): [23.1,411,75.9,52]
 open: extra picture left behind: 1
 open: cover: [15,109,360,202.5]
-close: frames: {"longest":270,"scrollY":838}
+close: frames: {"longest":89,"scrollY":838}
 close: list place kept: [838,838]
 close: left behind: 0
-close effects: 0
+close effects: 3
 back key: {"cover":[15,109,360,202.5],"picture":[["968.103814px","14px","362px"]],"scroll":[838,838]}
 line: {"line":[14,98,121],"tab":[14,98,120.671875]}
 white base: [[-0.4,0,-0.2,0],[0,0,0.5,0],[0,0,0,0]]
-pressed and let go: [44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44]
+pressed and let go: [44,44,43.8,44,44.1,44.1,44.1,44.1,44.1,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44,44]
 ▶ plays: {"bar":true,"playing":1,"word":"您nín好hǎo","toast":""}
 player button: 1
 word tap: ["司sī机jī师shī傅fu",""]
