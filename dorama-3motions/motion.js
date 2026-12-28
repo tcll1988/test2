@@ -103,7 +103,10 @@ window.DoramaMotion = (() => {
   }
 
   function land() {
-    flight?.layer.remove();
+    if (!flight) return;
+    clearTimeout(flight.limit);
+    flight.cover?.forEach(a => a.cancel());
+    flight.layer.remove();
     flight = null;
   }
 
@@ -120,12 +123,15 @@ window.DoramaMotion = (() => {
     if (!visible(big)) return;
     flight = fly(big, small, { thumb, scene: scene.getAttribute('src') }, true);
     const mine = flight;
+    mine.limit = setTimeout(() => { if (flight === mine) land(); }, OPEN + 2000);   // 万一浏览器没有报告结束，也一定删掉
+    mine.cover = [...poster.children].map(e => e.animate([{ opacity: 0 }, { opacity: 0 }], OPEN + 2000));   // 图到达之前，封面先空着
     $('#main').animate([{ opacity: 0 }, { opacity: 1 }], { duration: OPEN * 0.6, easing: 'ease-out' });
-    // 到位以后，等封面图也显示出来，再把上面这一层淡出（▶ 这时出现）
+    // 到位以后，等封面图也取到了，再把上面这一层淡出（▶ 这时出现）
     const ready = scene.complete ? Promise.resolve() : Promise.race([
       new Promise(done => { scene.onload = scene.onerror = done; }), new Promise(done => setTimeout(done, 1500))]);
     mine.run.onfinish = () => ready.then(() => {
       if (flight !== mine) return;
+      mine.cover.forEach(a => a.cancel());
       mine.layer.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 140, fill: 'both' }).onfinish = () => { if (flight === mine) land(); };
     });
   }
@@ -144,6 +150,7 @@ window.DoramaMotion = (() => {
     const small = { ...plain(to.getBoundingClientRect()), radius: parseFloat(getComputedStyle(to).borderRadius) || 0 };
     flight = fly(big, small, { thumb: to.getAttribute('src'), scene: source }, false);
     const mine = flight;
+    mine.limit = setTimeout(() => { if (flight === mine) land(); }, CLOSE + 1000);
     $('.home').animate([{ opacity: 0 }, { opacity: 1 }], { duration: CLOSE * 0.6, easing: 'ease-out' });
     to.animate([{ opacity: 0 }, { opacity: 0 }], CLOSE);   // 图到达之前，原来的位置先空着
     mine.run.onfinish = () => { if (flight === mine) land(); };
@@ -266,7 +273,7 @@ window.DoramaMotion = (() => {
 
   function bounce(element) {
     const small = sizeOf(element);
-    element.animate(frames(t => ({ scale: String(small + (1 - small) * spring(t, 6.5, 15)) })), { duration: SPRING, easing: 'linear' });
+    element.animate(frames(t => ({ transform: `scale(${(small + (1 - small) * spring(t, 6.5, 15)).toFixed(4)})` })), { duration: SPRING, easing: 'linear' });
   }
 
   function press(event) {
@@ -275,7 +282,7 @@ window.DoramaMotion = (() => {
     if (!button || button.disabled) return;
     release();
     const element = button.matches('.dv-poster') ? $('.dv-poster-play', button) : button;   // 封面只缩 ▶，图不动
-    const hold = element.animate([{ scale: '1' }, { scale: String(sizeOf(element)) }], { duration: 80, easing: 'ease-out', fill: 'forwards' });
+    const hold = element.animate([{ transform: 'scale(1)' }, { transform: `scale(${sizeOf(element)})` }], { duration: 80, easing: 'ease-out', fill: 'forwards' });
     pressed = { element, hold, since: performance.now() };
   }
 
@@ -286,7 +293,7 @@ window.DoramaMotion = (() => {
     pressed = null;
     if (event?.type !== 'pointerup') {   // 手指是在滑动页面：平稳地恢复，不弹
       hold.cancel();
-      element.animate([{ scale: String(sizeOf(element)) }, { scale: '1' }], { duration: 120, easing: 'ease-out' });
+      element.animate([{ transform: `scale(${sizeOf(element)})` }, { transform: 'scale(1)' }], { duration: 120, easing: 'ease-out' });
       return;
     }
     setTimeout(() => {
