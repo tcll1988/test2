@@ -1,0 +1,544 @@
+/* ================================================================
+ *  lesson-video.css — 全課会話アニメ & 会話練習（録音なし）
+ *  Consumes Dorama warm-paper design tokens with safe fallbacks.
+ * ================================================================ */
+
+/* ---------- 1. Outer Practice Studio Container ---------- */
+.dv {
+  container: dv / inline-size;
+  min-width: 0;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+.dv [hidden], .dv-more [hidden] { display: none !important; }
+
+/* 収納した「くり返し再生・会話練習（録音なし）」 */
+.dv-more > summary {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  min-block-size: var(--touch, 44px); padding: 6px 8px; border-radius: 8px;
+  text-align: center; text-wrap: balance;
+  color: var(--muted, #4f5b6e); font-size: 13px; font-weight: 600; cursor: pointer; list-style: none;
+}
+.dv-more > summary::-webkit-details-marker { display: none; }
+.dv-more > summary::after {
+  content: ""; width: 6px; height: 6px; margin-top: -3px; flex: none;
+  border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg);
+}
+.dv-more[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.dv-more .dv-switch { display: flex; margin: 2px 0 10px; }
+.dv-size-note {
+  margin: -2px 2px 10px;
+  color: var(--muted, #4f5b6e);
+  font-size: 12.5px;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+.dv-more .dv-actions { margin: 0 0 8px; }
+
+/* ---------- 2. Segmented Mode Switcher ---------- */
+.dv-switch {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  margin: 0 0 14px;
+  max-width: 100%;
+  background: var(--seg-bg, #ebeef3);
+  border: 1px solid #d9dfe9;
+  border-radius: 11px;
+  box-shadow: inset 0 1px 2px rgba(22, 37, 59, 0.05);
+}
+
+/* ---------- 3. Shared Interactive Controls ---------- */
+.dv-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 12px 0 2px;
+}
+.dv button,
+.dv-more button,
+.dv-more label {
+  min-block-size: var(--touch, 44px);
+  min-inline-size: var(--touch, 44px);
+  max-width: 100%;
+  font: inherit;
+  line-height: 1.35;
+}
+.dv button,
+.dv-more button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: normal;
+  text-align: center;
+  padding: 8px 15px;
+  border: 1px solid #c3cfe0;
+  border-radius: 8px;
+  color: var(--navy, #16253b);
+  background: var(--paper, #ffffff);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(22, 37, 59, 0.04);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+}
+
+/* Segmented switcher buttons */
+.dv-more .dv-switch button {
+  flex: 1 0 auto;
+  padding: 8px 16px;
+  background: transparent;
+  border-color: transparent;
+  border-radius: 8px;
+  color: var(--muted, #4f5b6e);
+  font-weight: 600;
+  box-shadow: none;
+  text-wrap: balance;
+}
+.dv-more .dv-switch button[aria-pressed="true"] {
+  background: var(--navy, #16253b);
+  border-color: var(--navy, #16253b);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(22, 37, 59, 0.2);
+}
+
+/* Primary CTAs: 次へ / アニメのセリフを聞く / 続きから */
+.dv button[data-v="next"],
+.dv button[data-v="listen"],
+.dv button[data-v="resume"] {
+  background: var(--blue, #21519e);
+  border-color: var(--blue, #21519e);
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(33, 81, 158, 0.22);
+}
+.dv button[data-v="listen"] {
+  min-block-size: 46px;
+  padding: 10px 20px;
+  font-size: 15px;
+}
+.dv button[data-v="next"] {
+  flex: 1 1 100%;
+  order: -1;
+  min-block-size: 48px;
+  padding: 10px 20px;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+
+/* Disclosure helper controls: 日本語訳 / お手本を見る */
+.dv button[data-v="hint"]::after,
+.dv button[data-v="answer"]::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-top: -2px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  flex-shrink: 0;
+  transition: transform 0.15s ease;
+}
+.dv button[aria-expanded="true"] {
+  background: var(--pale, #eef3fc);
+  border-color: var(--blue, #21519e);
+  color: var(--blue-dark, #153973);
+  font-weight: 700;
+  box-shadow: inset 0 0 0 1px var(--blue, #21519e);
+}
+.dv button[aria-expanded="true"]::after {
+  margin-top: 3px;
+  transform: rotate(-135deg);
+}
+
+/* Quiet tertiary reset mid-practice; elevated primary CTA on completion */
+.dv button[data-v="reset"] {
+  background: transparent;
+  border-color: var(--line, #dfe3ea);
+  color: var(--muted, #4f5b6e);
+  box-shadow: none;
+}
+.dv:has([data-v="cover"]:not([hidden])):has([data-v="reset"]:not([hidden])):not(:has([data-v="listen"]:not([hidden]), [data-v="next"]:not([hidden]))) button[data-v="reset"] {
+  flex: 1 1 100%;
+  min-block-size: 46px;
+  padding: 10px 20px;
+  background: var(--blue, #21519e);
+  border-color: var(--blue, #21519e);
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 2px 6px rgba(33, 81, 158, 0.22);
+}
+
+/* Watch-mode loop checkbox chip */
+.dv-more label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 14px 6px 12px;
+  border: 1px solid #c3cfe0;
+  border-radius: 8px;
+  background: var(--paper, #ffffff);
+  color: var(--navy, #16253b);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgba(22, 37, 59, 0.04);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.dv-more label:has(input:checked) {
+  background: var(--pale, #eef3fc);
+  border-color: var(--blue, #21519e);
+  color: var(--blue-dark, #153973);
+}
+.dv-actions input {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--blue, #21519e);
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+/* Hover states (pointer devices only) */
+@media (hover: hover) {
+  .dv-more .dv-switch button:not([aria-pressed="true"]):hover {
+    background: rgba(255, 255, 255, 0.65);
+    color: var(--navy, #16253b);
+  }
+  .dv-actions button:not([data-v="next"]):not([data-v="listen"]):not([data-v="resume"]):not([aria-expanded="true"]):hover {
+    background: var(--pale, #eef3fc);
+    border-color: #9cb6de;
+    color: var(--blue-dark, #153973);
+  }
+  .dv button[aria-expanded="true"]:hover {
+    background: #e2ecfb;
+    border-color: var(--blue-dark, #153973);
+  }
+  .dv button[data-v="next"]:hover,
+  .dv button[data-v="listen"]:hover,
+  .dv button[data-v="resume"]:hover,
+  .dv:has([data-v="cover"]:not([hidden])):has([data-v="reset"]:not([hidden])):not(:has([data-v="listen"]:not([hidden]), [data-v="next"]:not([hidden]))) button[data-v="reset"]:hover {
+    background: var(--blue-dark, #153973);
+    border-color: var(--blue-dark, #153973);
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(21, 57, 115, 0.26);
+  }
+  .dv-more label:hover {
+    background: var(--pale, #eef3fc);
+    border-color: #9cb6de;
+  }
+}
+
+/* Focus visibility */
+.dv button:focus-visible,
+.dv-more button:focus-visible,
+.dv-more input:focus-visible,
+.dv-more > summary:focus-visible {
+  outline: 3px solid var(--focus, #1457ad);
+  outline-offset: 2px;
+}
+.dv-more label:has(input:focus-visible) {
+  border-color: var(--focus, #1457ad);
+}
+.dv video:focus-visible {
+  outline: 3px solid var(--focus-on-dark, #f7c35c);
+  outline-offset: -3px;
+}
+
+/* ---------- 4. Resume Banner ---------- */
+.dv-resume {
+  background: #fdf6e7;
+  border: 1px solid #e2c98d;
+  border-left: 4px solid #b57a10;
+  border-radius: 4px 10px 10px 4px;
+  padding: 12px 14px;
+  margin: 12px 0 0;
+}
+[data-v="resume-label"] {
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--navy, #16253b);
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+  margin: 0;
+}
+.dv-resume .dv-actions {
+  margin: 10px 0 0;
+}
+.dv-resume button[data-v="resume-start"] {
+  border-color: #d6c396;
+}
+
+/* ---------- 5. Role Banner ---------- */
+.dv-note {
+  margin: 6px 0 10px;
+  color: var(--muted, #4f5b6e);
+  font-size: 14px;
+  line-height: 1.6;
+}
+[data-v="role"] {
+  margin: 0 0 12px;
+  padding: 10px 14px;
+  background: var(--pale, #eef3fc);
+  border: 1px solid #cfe0f6;
+  border-left: 4px solid var(--blue, #21519e);
+  border-radius: 4px 10px 10px 4px;
+  color: var(--navy, #16253b);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+/* ---------- 6. Video Stage & Practice Cue Cover ---------- */
+.dv-screen {
+  position: relative;
+  background-color: var(--navy, #16253b);
+  border: 1px solid rgba(22, 37, 59, 0.16);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 6px 18px rgba(22, 37, 59, 0.12), 0 1px 3px rgba(22, 37, 59, 0.08);
+}
+.dv video {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  display: block;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background-color: var(--navy, #16253b);
+}
+.dv-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: clamp(14px, 3vw, 28px);
+  color: #f8fafd;
+  background-color: var(--navy, #16253b);
+  background-image:
+    radial-gradient(ellipse 80% 70% at 50% 0%, rgba(56, 114, 204, 0.28), transparent 72%),
+    linear-gradient(165deg, #1b304e 0%, #132136 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+.dv-cover span {
+  display: block;
+  max-width: 28ch;
+  font-size: clamp(0.9375rem, 0.86rem + 0.45vw, 1.0625rem);
+  font-weight: 600;
+  line-height: 1.7;
+  letter-spacing: 0.02em;
+  text-wrap: balance;
+}
+.dv-cover span::before {
+  content: "";
+  display: block;
+  width: 32px;
+  height: 3px;
+  margin: 0 auto 12px;
+  border-radius: 999px;
+  background: var(--focus-on-dark, #f7c35c);
+}
+.dv:has([data-v="next"]:not([hidden])) .dv-cover span::before {
+  width: 44px;
+}
+.dv:has([data-v="cover"]:not([hidden])):has([data-v="reset"]:not([hidden])):not(:has([data-v="listen"]:not([hidden]), [data-v="next"]:not([hidden]))) .dv-cover span::before {
+  background: #6ee7b7;
+}
+
+.dv .dv-poster {   /* 表紙：この課の場面の絵。押すと再生 */
+  position: absolute; inset: 0; width: 100%; height: 100%; padding: 12px; gap: 11px;
+  align-items: flex-end; justify-content: flex-start; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--navy, #16253b); color: #fff; font-size: 16px; font-weight: 700;
+}
+.dv-poster img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.dv-poster::before {
+  content: ""; position: absolute; inset: 45% 0 0; z-index: 1;
+  background: linear-gradient(transparent, rgba(11, 22, 38, 0.8));
+}
+.dv-poster-play {
+  position: relative; z-index: 2; display: grid; place-items: center; flex: none; width: 48px; height: 48px;
+  border-radius: 50%; background: #fff; color: var(--navy, #16253b);
+}
+.dv-poster-play svg { width: 26px; height: 26px; margin-left: 2px; fill: currentColor; }
+.dv-poster-label { position: relative; z-index: 2; line-height: 48px; }
+.dv .dv-poster:focus-visible { outline: 3px solid var(--focus-on-dark, #f7c35c); outline-offset: -4px; }
+
+/* ---------- 7. Progress / Waiting Status & Practice Guidance ---------- */
+.dv-status:not(:empty) {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 12px 0 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--paper, #ffffff);
+  border: 1px solid #d5deec;
+  color: var(--navy, #16253b);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+.dv-status:not(:empty)::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-top: 0.48em;
+  border-radius: 50%;
+  background: var(--navy, #16253b);
+  box-shadow: 0 0 0 3px rgba(22, 37, 59, 0.12);
+  flex-shrink: 0;
+}
+.dv:has([data-v="next"]:not([hidden])) .dv-status:not(:empty) {
+  background: #f6f9ff;
+  border-color: #bcd2f3;
+}
+.dv:has([data-v="next"]:not([hidden])) .dv-status:not(:empty)::before {
+  background: var(--blue, #21519e);
+  box-shadow: 0 0 0 3px rgba(33, 81, 158, 0.18);
+}
+.dv:has([data-v="cover"]:not([hidden])):has([data-v="reset"]:not([hidden])):not(:has([data-v="listen"]:not([hidden]), [data-v="next"]:not([hidden]))) .dv-status:not(:empty) {
+  background: #f2faf6;
+  border-color: #b8dcc8;
+}
+.dv:has([data-v="cover"]:not([hidden])):has([data-v="reset"]:not([hidden])):not(:has([data-v="listen"]:not([hidden]), [data-v="next"]:not([hidden]))) .dv-status:not(:empty)::before {
+  background: var(--green, #166643);
+  box-shadow: 0 0 0 3px rgba(22, 102, 67, 0.18);
+}
+.dv [data-v="panel"] > p:first-child {
+  font-size: 13px;
+  color: var(--muted, #4f5b6e);
+  margin: 4px 0 6px;
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+.dv [data-v="step"] {
+  margin: 6px 0 10px;
+  color: var(--navy, #16253b);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+/* ---------- 8. Model Answer & Translation Card ---------- */
+.dv-example {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: var(--paper, #ffffff);
+  border: 1px solid #c9d8ef;
+  border-left: 4px solid var(--blue, #21519e);
+  border-radius: 4px 10px 10px 4px;
+  box-shadow: 0 2px 8px rgba(22, 37, 59, 0.05);
+  color: var(--navy, #16253b);
+  white-space: pre-line;
+}
+.dv-example-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dv-example-row + .dv-example-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line, #dfe3ea);
+}
+.dv-example [lang="zh-Hans"] {
+  font-family: var(--cn, "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Noto Sans CJK SC", sans-serif);
+  font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.03em;
+  color: var(--navy, #16253b);
+}
+.dv-example [lang="zh-Latn-pinyin"] {
+  font-family: var(--latin, "Segoe UI", system-ui, -apple-system, Roboto, sans-serif);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.65;
+  letter-spacing: 0.015em;
+  color: var(--blue, #21519e);
+}
+.dv-example [lang="ja"] {
+  font-family: var(--jp, "Yu Gothic UI", "Yu Gothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, system-ui, sans-serif);
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--muted, #4f5b6e);
+}
+.dv-example [lang="zh-Latn-pinyin"] + [lang="ja"] {
+  margin-top: 4px;
+  padding-top: 6px;
+  border-top: 1px solid #eef1f6;
+}
+.dv-example [lang="ja"]:only-child {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--navy, #16253b);
+}
+
+/* ---------- 9. Responsive & Container Adaptations ---------- */
+@container dv (max-width: 460px) {
+  .dv button[data-v="listen"] {
+    flex: 1 1 100%;
+  }
+  .dv-actions > button:not([data-v="next"]):not([data-v="listen"]) {
+    flex: 1 1 auto;
+  }
+}
+@media (max-width: 600px) {
+  .dv-more .dv-actions > * { flex: 1 1 auto; }
+}
+
+@container dv (max-width: 280px) {
+  .dv-actions button:not([data-v="next"]):not([data-v="listen"]) {
+    padding: 8px 11px;
+    font-size: 13px;
+  }
+  .dv-cover span {
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .dv-cover span::before {
+    margin-bottom: 8px;
+  }
+  .dv-status:not(:empty) {
+    font-size: 14px;
+    padding: 9px 11px;
+  }
+  .dv-example {
+    padding: 12px;
+  }
+}
+
+/* ---------- 10. High Contrast (Forced Colors) & Reduced Motion ---------- */
+@media (forced-colors: active) {
+  .dv-switch button[aria-pressed="true"],
+  .dv button[aria-expanded="true"],
+  .dv-more label:has(input:checked) {
+    border: 2px solid Highlight;
+  }
+  .dv-cover span::before,
+  .dv-status:not(:empty)::before {
+    background: CanvasText;
+    box-shadow: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dv *, .dv *::before, .dv *::after, .dv-more *, .dv-more *::before, .dv-more *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
